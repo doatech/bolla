@@ -324,16 +324,18 @@ curl -s https://<hostname>/plugin/repo.json    # download links start with https
 **Release.** Plugin and server have one version and are released together. Only the latest of each is supported.
 
 1. Raise `<Version>` in `Bolla/Bolla.csproj` in a pull request, such as to `0.2.110.0` with the `.0` at the end, also when only the server changed. Dalamud only offers an update when it goes up.
-2. Merge it. When the tests have passed, CI builds the plugin, tags the commit (`v0.2.109`) and makes the [release](https://github.com/doatech/bolla/releases) with `latest.zip`, `Bolla.json` and a list of what was merged.
+2. Merge it. When the tests have passed, CI builds the plugin, tags the commit (`v0.2.110`) and makes the [release](https://github.com/doatech/bolla/releases) with `latest.zip`, `Bolla.json` and a list of what was merged.
 3. The live server takes the newest release within about 5 minutes. It restarts the service only if `server/` changed. Check that it is live:
 
 ```
 curl -s https://bolla.dev/plugin/repo.json   # AssemblyVersion is the one of the release
 ```
 
-Merges without a new version wait for the next release. Only `server/message.ts` doesn't: the live server always takes that one file from `main`.
+Merges without a new version wait for the next release, also a change to the privacy page. Only `server/message.ts` doesn't: the live server always takes that one file from `main`.
 
 After an update it asks for `/healthz` and `/plugin/repo.json`, and goes back to the version before if either fails. An update that changes `SCHEMA_VERSION` is held back, because it empties the database. The owner lets it through on the machine with `bolla-deploy --allow-wipe`.
+
+A release that failed is not tried again by itself: fix it with a newer one, or have the owner retry it on the machine. A `message.ts` on `main` that doesn't work makes a release fail as well. Files exchanged in a release that is already live are ignored, so make a new version instead. If the newest release is deleted, the live server goes back to the one before.
 
 **By hand,** for a server without the automatic update:
 
@@ -356,8 +358,8 @@ A restart clears presence; clients reappear on their next heartbeat (about 10 s)
 - the file `server/server.ts`, which the service starts;
 - the line `const SCHEMA_VERSION = <number>;` in `server/server.ts`, in exactly that form: it is how they see that an update empties the database;
 - `GET /healthz` returning `{"ok":true}`, and `GET /plugin/repo.json` returning 200, both without a login;
-- tags such as `v0.2.109`, and releases with `latest.zip` and `Bolla.json`, which it puts in `dist/`;
-- `dist/latest.zip` and `dist/icon.png`, where Caddy serves them itself (Deploy, step 3);
+- tags in exactly the form `v0.2.110`, and releases with `latest.zip` and `Bolla.json`, which it puts in `dist/`. Drafts and pre-releases don't count. The `Bolla.json` in the zip has to be the same as the one next to it, with the `AssemblyVersion` of the tag (`0.2.110.0`);
+- `dist/icon.png` in git, and Caddy serving it and `latest.zip` from `dist/` (Deploy, step 3);
 - `server/message.ts` on `main`, which has to work with the server of the newest release;
 - requests from the service to `https://discord.com`, which registering needs;
 - the path `/var/lib/bolla/profiles.db`, the user `bolla` and the service name `bolla-server`.
