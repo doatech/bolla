@@ -1,0 +1,98 @@
+{
+  "$type": "Bolla.Configuration, Bolla",
+  "Version": 2,
+  "ShowOverlay": false,
+  "BubbleDistance": 20.0,
+  "MaxPills": 7,
+  "HideInDutyAndCombat": false,
+  "PillOffset": -5.0,
+  "BubbleSize": 120,
+  "CardSize": 90,
+  "BubbleOpacity": 60,
+  "ShowOwnPill": true,
+  "ServerUrl": "https://bolla.dev",
+  "Secret": "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG",
+  "PublishedIdents": [
+    "d4fdb7ea965953e894bb7a7a2c0841d3"
+  ],
+  "ShowPictures": false,
+  "ShareJob": false,
+  "ShareFc": false,
+  "Invisible": true,
+  "HideOnline": true,
+  "Notes": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib],[System.String, System.Private.CoreLib]], System.Private.CoreLib",
+    "1739a1bba97495772dffee0d9582f59e": "Met at the beach"
+  },
+  "Hidden": [
+    "1739a1bba97495772dffee0d9582f59e"
+  ],
+  "Known": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib],[Bolla.KnownPlayer, Bolla]], System.Private.CoreLib",
+    "1739a1bba97495772dffee0d9582f59e": {
+      "$type": "Bolla.KnownPlayer, Bolla",
+      "Name": "Bob Example",
+      "World": 73
+    }
+  },
+  "Characters": {
+    "$type": "System.Collections.Generic.Dictionary`2[[System.String, System.Private.CoreLib],[Bolla.OwnCharacter, Bolla]], System.Private.CoreLib",
+    "d4fdb7ea965953e894bb7a7a2c0841d3": {
+      "$type": "Bolla.OwnCharacter, Bolla",
+      "AskedTerms": 2,
+      "AgreedTerms": 2,
+      "Agreed": true,
+      "Online": true,
+      "ShareProfile": true,
+      "Profile": {
+        "$type": "Bolla.Core.Profile, Bolla",
+        "Name": "Ally",
+        "Status": "hi",
+        "Bio": "two\nlines",
+        "Tags": [
+          "raids"
+        ],
+        "Color": 1,
+        "Icon": 62101,
+        "Background": 2,
+        "BackgroundEnd": 3,
+        "Panel": 4,
+        "Text": 5,
+        "Bubble": 6,
+        "NameColor": 7,
+        "Avatar": "https://i.imgur.com/abcde.png",
+        "Banner": "https://i.imgur.com/fghij.png",
+        "Fc": null,
+        "Links": [
+          {
+            "$type": "Bolla.Core.Link, Bolla",
+            "Kind": "twitch",
+            "Handle": "ally",
+            "FriendsOnly": true,
+            "HiddenFrom": [
+              "1739a1bba97495772dffee0d9582f59e"
+            ],
+            "NoButton": true,
+            "IsWithheld": false,
+            "IsValid": true
+          }
+        ],
+        "FriendsOnly": [
+          "bio"
+        ],
+        "Audience": "friends"
+      },
+      "Circle": [
+        "1739a1bba97495772dffee0d9582f59e"
+      ],
+      "Blocked": [
+        "1739a1bba97495772dffee0d9582f59e"
+      ],
+      "FreeCompany": {
+        "$type": "Bolla.Core.FreeCompany, Bolla",
+        "Name": "Example Company",
+        "Crest": "0123456789abcdef"
+      }
+    }
+  }
+}

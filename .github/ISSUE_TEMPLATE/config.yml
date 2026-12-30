@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a profile
+    url: https://discord.gg/q3MrMVny9Q
+    about: Send a private message to a moderator on our Discord server or email bolla@sent.com rather than opening an issue, because issues are public.
+  - name: Report a security problem
+    url: https://github.com/doatech/bolla/blob/main/docs/SECURITY.md#report-a-problem
+    about: Email bolla@sent.com rather than opening an issue, because issues are public.

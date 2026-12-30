@@ -1,0 +1,149 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency: # a new push to a pull request ends the run of the one before; runs on main are left alone
+  group: ci-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  tested:
+    # A merge mostly gives main exactly what the pull request's run has tested, and then that isn't done again. It is when another merge came
+    # in between, or after a day, as Dalamud may have changed. A pull request from someone's fork doesn't count: it can change what its run does.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-slim
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      already: ${{ steps.look.outputs.already }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tree() { gh api "repos/$GITHUB_REPOSITORY/commits/$1" --jq .commit.tree.sha; }
+          name=tested-$(tree "$GITHUB_SHA~1")-$(tree "$GITHUB_SHA")
+          found=$(gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$name" --jq '[.artifacts[] | select((.expired | not) and .workflow_run.head_repository_id == .workflow_run.repository_id)] | length')
+          echo "$name: $found"
+          if [ "$found" -gt 0 ]; then echo "already=yes" >> "$GITHUB_OUTPUT"; fi
+
+  build: # main requires this check: leave out steps on a pull request, never the job
+    needs: tested
+    if: ${{ !cancelled() && needs.tested.outputs.already != 'yes' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2 # also what it is compared with: main before the change
+      - name: What has to be checked
+        # Texts need nothing. A change in the server needs all tests, as the plugin's start the server too, but not the plugin itself.
+        # Anything else needs everything, and so does main.
+        id: check
+        run: |
+          files=$(git diff --name-only --no-renames HEAD^1)
+          code=$(grep -vE '^(docs|\.agents)/|\.md$|^LICENSE$' <<< "$files" || true)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then code=everything; fi
+          if [ -n "$code" ]; then echo "tests=yes" >> "$GITHUB_OUTPUT"; fi
+          if grep -qvE '^(server/|biome\.json$|$)' <<< "$code"; then echo "plugin=yes" >> "$GITHUB_OUTPUT"; fi
+          cat "$GITHUB_OUTPUT"
+      - name: Lint the server, and check its formatting
+        # Early, because it takes seconds. The fixed version keeps an update of Biome from failing a release.
+        if: steps.check.outputs.tests
+        run: npx --yes @biomejs/biome@2.6.12 ci --error-on-warnings
+      - uses: actions/setup-dotnet@v6
+        if: steps.check.outputs.tests
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7 # the plugin's tests start the server too
+        if: steps.check.outputs.tests
+        with:
+          node-version: 24
+      - name: Dalamud dev files
+        # Always the newest, never from a cache: an update of Dalamud that breaks Bolla has to show. It takes 2 seconds.
+        if: steps.check.outputs.plugin
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/dalamud.zip" https://goatcorp.github.io/dalamud-distrib/latest.zip
+          unzip -q "$RUNNER_TEMP/dalamud.zip" -d "$RUNNER_TEMP/dalamud"
+          echo "DALAMUD_HOME=$RUNNER_TEMP/dalamud" >> "$GITHUB_ENV"
+      - name: Build
+        # Locked: the build uses exactly the packages in the lock file, so that has to be committed and up to date.
+        if: steps.check.outputs.tests
+        run: dotnet build ${{ steps.check.outputs.plugin && 'Bolla.slnx' || 'Bolla.Tests' }} -c Release -p:RestoreLockedMode=true
+      - parallel: # both mostly wait
+          - name: Test the plugin
+            if: steps.check.outputs.tests
+            run: dotnet test Bolla.Tests -c Release --no-build
+          - name: Type check and test the server
+            if: steps.check.outputs.tests
+            run: npm ci && npx tsc && node --test --test-concurrency=4 # more of them than the machine has cores
+            working-directory: server
+      - name: Name what was tested
+        if: github.event_name == 'pull_request' && steps.check.outputs.tests
+        id: name
+        run: echo "name=tested-$(git rev-parse HEAD^1^{tree})-$(git rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        # Only its name matters, for the job above. Without tests there is none, so that nothing untested is released.
+        if: github.event_name == 'pull_request' && steps.check.outputs.tests
+        with:
+          name: ${{ steps.name.outputs.name }}
+          path: global.json
+          retention-days: 1
+
+  release:
+    # Players get what is on main only with a new version: when <Version> in Bolla.csproj has no tag yet, this makes the tag and the release.
+    needs: [tested, build]
+    if: ${{ !cancelled() && github.event_name == 'push' && (needs.build.result == 'success' || needs.tested.outputs.already == 'yes') }}
+    runs-on: ubuntu-latest
+    concurrency: # one after the other, so that two quick merges can't both make the same release
+      group: release
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Is it a new version
+        id: version
+        run: |
+          set -o pipefail
+          version=$(grep -oP '<Version>\K\d+\.\d+\.\d+(?=\.0</Version>)' Bolla/Bolla.csproj) || { echo "::error::<Version> in Bolla.csproj has to look like 0.2.110.0."; exit 1; }
+          released=$(git ls-remote --tags --refs origin 'v*' | sed 's#.*/v##' | sort -V)
+          newest=$(tail -1 <<< "$released")
+          echo "This is $version, the newest release is ${newest:-none}."
+          if grep -qxF "$version" <<< "$released"; then exit 0; fi
+          if [ "$(printf '%s\n' "$newest" "$version" | sort -V | tail -1)" != "$version" ]; then
+            echo "::error::$version is below $newest, so nobody would be offered it. Raise <Version> in Bolla.csproj."
+            exit 1
+          fi
+          echo "new=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-dotnet@v6
+        if: steps.version.outputs.new
+        with:
+          dotnet-version: 10.0.x
+      - name: Dalamud dev files
+        if: steps.version.outputs.new
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/dalamud.zip" https://goatcorp.github.io/dalamud-distrib/latest.zip
+          unzip -q "$RUNNER_TEMP/dalamud.zip" -d "$RUNNER_TEMP/dalamud"
+          echo "DALAMUD_HOME=$RUNNER_TEMP/dalamud" >> "$GITHUB_ENV"
+      - name: Build
+        if: steps.version.outputs.new
+        run: dotnet build Bolla/Bolla.csproj -c Release -p:RestoreLockedMode=true
+      - name: Release
+        # Dalamud refuses the install when the repo's version and the zip's own manifest differ. The release shows only once both files are in it.
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
+        run: |
+          cd Bolla/bin/Release/Bolla
+          unzip -p latest.zip Bolla.json | diff - Bolla.json
+          grep -qF "\"AssemblyVersion\": \"$VERSION.0\"" Bolla.json
+          gh release create "v$VERSION" latest.zip Bolla.json --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Bolla $VERSION" --generate-notes

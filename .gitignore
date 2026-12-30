@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.idea/
+*.DotSettings.user
+
+# Local artifacts
+*.zip
+# The plugin release the server hands out. It comes from the release on GitHub.
+/dist/Bolla.json
+/out/
+/artifacts/
+
+# Local server data
+/server/data/
+/server/node_modules/

@@ -1,0 +1,29 @@
+name: Bug
+description: Something doesn't work as it should.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read what you write here, both now and later, so don't include character names in your text or in screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens?
+      description: And what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: how
+    attributes:
+      label: How can we make it happen?
+      placeholder: |
+        1. Open ...
+        2. Click ...
+  - type: input
+    id: version
+    attributes:
+      label: Bolla version
+      description: It's in Bolla's settings, under About.
+      placeholder: 0.2.109
+    validations:
+      required: true

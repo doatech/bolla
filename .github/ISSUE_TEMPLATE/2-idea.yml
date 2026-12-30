@@ -1,0 +1,13 @@
+name: Idea
+description: Something new, or something that could be better.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: Anyone can read what you write here. Let us know what you're hoping to do and why, instead of only describing how to build it.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do, and why?
+    validations:
+      required: true

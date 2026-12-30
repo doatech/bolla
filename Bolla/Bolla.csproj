@@ -1,0 +1,42 @@
+<Project Sdk="Dalamud.NET.Sdk/15.0.0">
+  <PropertyGroup>
+    <Version>0.2.109.0</Version>
+    <Author>doatech</Author>
+    <Name>Bolla</Name>
+    <!-- The installer shows this in its list, and the description once the plugin is clicked. -->
+    <Punchline>See who the players around you are, and show them who you are.</Punchline>
+    <Description>Players who share a Bolla profile have a bubble above their head, and clicking it opens their profile. You can make your own profile too, and pick which parts everyone sees and which only your friends see. No data is sent before you connect.</Description>
+    <RepoUrl>https://github.com/doatech/bolla</RepoUrl>
+    <!-- What the installer shows. The server has it from dist/. -->
+    <IconUrl>https://bolla.dev/plugin/icon.png</IconUrl>
+    <!-- No feedback button in the plugin installer: testers report to us directly. -->
+    <AcceptsFeedback>false</AcceptsFeedback>
+    <!-- IDEs pass Platform=x64, which would otherwise move the DLL to bin/x64/; keep the dev plugin path stable. -->
+    <AppendPlatformToOutputPath>false</AppendPlatformToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Ui/Fonts/*.ttf" LogicalName="Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Ui/Fonts/Emoji.txt" LogicalName="Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Ui/Fonts/*.bin" LogicalName="Fonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Ui/Logo/*.gz" LogicalName="Logo.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <!-- The file that Settings, About opens: our own notice and those of what is in the DLL. With line ends that every Notepad knows. -->
+  <Target Name="WriteLicences" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <!-- By name, so that the order is the same everywhere. -->
+      <FontLicence Include="Ui/Fonts/Figtree-LICENSE.txt;Ui/Fonts/Phosphor-LICENSE.txt;Ui/Fonts/Extra-LICENSE.txt;Ui/Fonts/Emoji-LICENSE.txt" />
+      <FontLicence>
+        <Text>$([System.IO.File]::ReadAllText('%(FullPath)').Trim().Replace('%0D', '').Replace('%0A', '%0D%0A'))</Text>
+      </FontLicence>
+    </ItemGroup>
+    <PropertyGroup>
+      <LicencesFile>$(IntermediateOutputPath)Licences.txt</LicencesFile>
+      <LicencesText>Bolla: Copyright (C) 2026 doatech. Licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only): https://www.gnu.org/licenses/agpl-3.0.html. It comes without any warranty.</LicencesText>
+      <LicencesText>$(LicencesText)@(FontLicence->'%0D%0A%0D%0A%0D%0A%(Text)', '')</LicencesText>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(LicencesFile)" Lines="$(LicencesText)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+    <ItemGroup>
+      <None Include="$(LicencesFile)" TargetPath="Licences.txt" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

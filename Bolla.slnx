@@ -1,0 +1,9 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+  </Configurations>
+  <Project Path="Bolla.Tests/Bolla.Tests.csproj">
+    <Platform Project="Any CPU" />
+  </Project>
+  <Project Path="Bolla/Bolla.csproj" />
+</Solution>
