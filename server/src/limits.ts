@@ -35,7 +35,8 @@ export function createLimits({
   watchersPerHour,
   newProfilesPerDay,
   signInsPerHour,
-  maxSignInsPerHour,
+  refusedSignInsPerHour,
+  maxRefusedSignInsPerHour,
   streamsPerClient,
   downloadsPerClient,
   maxDownloads,
@@ -47,7 +48,8 @@ export function createLimits({
   watchersPerHour: number;
   newProfilesPerDay: number;
   signInsPerHour: number;
-  maxSignInsPerHour: number;
+  refusedSignInsPerHour: number;
+  maxRefusedSignInsPerHour: number;
   streamsPerClient: number;
   downloadsPerClient: number;
   maxDownloads: number;
@@ -110,16 +112,31 @@ export function createLimits({
   // claims: also so that one address cannot fill the table.
   const claims = identLimit(newProfilesPerDay, DAY_MS);
 
-  // Each one makes this server ask Discord, which shuts out an address that sends too many requests it has to refuse. So there is a limit for
-  // all together as well.
+  // Each one makes this server ask Discord, which shuts out an address that sends too many requests it has to refuse. So those have a limit
+  // for all together as well, and a small one for each address, or a few addresses could use up what is there for everyone.
   const signIns = new Map<string | undefined, number>(); // address -> how many this hour
+  const refusedSignIns = new Map<string | undefined, number>(); // address -> how many of them Discord refused, or has not answered yet
   const forgetSignIns = clearedEvery(HOUR_MS, signIns);
-  function maySignIn(client: string | undefined) {
+  const forgetRefusedSignIns = clearedEvery(HOUR_MS, refusedSignIns);
+  // Returns what to call when Discord did not refuse it, or nothing when Discord may not be asked.
+  function signIn(client: string | undefined) {
     forgetSignIns();
-    const budgets = [...budgetsOf(client, signInsPerHour), ['all', maxSignInsPerHour] as const];
-    if (budgets.some(([key, limit]) => (signIns.get(key) ?? 0) >= limit)) return false;
-    for (const [key] of budgets) signIns.set(key, (signIns.get(key) ?? 0) + 1);
-    return true;
+    forgetRefusedSignIns();
+    const calls = budgetsOf(client, signInsPerHour);
+    const refusals = [...budgetsOf(client, refusedSignInsPerHour), ['all', maxRefusedSignInsPerHour] as const];
+    const isOver = (counted: typeof signIns, budgets: typeof refusals) => budgets.some(([key, limit]) => (counted.get(key) ?? 0) >= limit);
+    if (isOver(signIns, calls) || isOver(refusedSignIns, refusals)) return undefined;
+    for (const [key] of calls) signIns.set(key, (signIns.get(key) ?? 0) + 1);
+    for (const [key] of refusals) refusedSignIns.set(key, (refusedSignIns.get(key) ?? 0) + 1);
+    const hour = Math.floor(now() / HOUR_MS);
+    return () => {
+      // In another hour it is no longer counted.
+      if (Math.floor(now() / HOUR_MS) !== hour) return;
+      for (const [key] of refusals) {
+        const counted = refusedSignIns.get(key);
+        if (counted) refusedSignIns.set(key, counted - 1);
+      }
+    };
   }
 
   // At most max per client address at the same time, and total in all.
@@ -155,7 +172,8 @@ export function createLimits({
     watchers.forget();
     claims.forget();
     forgetSignIns();
+    forgetRefusedSignIns();
   }
 
-  return { overLimit, watchers, claims, maySignIn, streams, downloads, bigBatches, forget };
+  return { overLimit, watchers, claims, signIn, streams, downloads, bigBatches, forget };
 }

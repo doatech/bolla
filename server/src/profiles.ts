@@ -41,6 +41,7 @@ export function createProfiles({
   presence,
   limits: { watchers, claims },
   maxProfiles,
+  charactersPerAccount,
   profileTtlDays,
   requireDiscord,
 }: {
@@ -50,6 +51,7 @@ export function createProfiles({
   presence: Presence;
   limits: Pick<Limits, 'watchers' | 'claims'>;
   maxProfiles: number;
+  charactersPerAccount: number;
   profileTtlDays: number;
   requireDiscord: boolean;
 }) {
@@ -77,6 +79,7 @@ export function createProfiles({
       owner_hash = $hash, code = $code, last_seen = $now where id = $id`);
   const isBanned = db.prepare('select 1 from bans where id = ?');
   const bannedCodes = db.prepare('select id, code from bans where code is not null');
+  const registered = db.prepare('select id, code from profiles where code is not null');
 
   // Null when it was changed on the disk and can't be decrypted any more: that must cost only itself, not everyone whose answer it is part of.
   // In the log once, not with every call.
@@ -342,6 +345,11 @@ export function createProfiles({
       return !isOwner;
     }
     refuseWhenFull();
+    // As with the bans, only asking for each one tells whether it is this account's. That takes a moment in a full table, so only for a new one.
+    const has = (registered.all() as { id: string; code: string }[]).filter(
+      (profile) => profile.code === vault.codeOf(account, vault.identOf(profile.id)),
+    ).length;
+    if (has >= charactersPerAccount) throw new HttpError(403, `your Discord account already has ${charactersPerAccount} characters`);
     const { last } = nextRev.get()!;
     insertProfile.run(id, hash, NEVER_PUBLISHED, last, now(), 1, vault.seal(JSON.stringify(parseProfile({})), id), code);
     return false;
