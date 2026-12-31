@@ -9,7 +9,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { after, afterEach, before, beforeEach, describe, it } from 'node:test';
 import { createServer, type Options } from '../server.ts';
 import { clientKey } from '../src/limits.ts';
-import { ALICE, ALICE_SECRET, BOB, BOB_SECRET, DAY, type Ident, ident, run, serverFile, start } from './helpers.ts';
+import { ALICE, ALICE_SECRET, BOB, BOB_SECRET, DAY, type Ident, ident, run, serverFile, start, WATCHER } from './helpers.ts';
 
 describe('abuse limits', () => {
   let dir: string;
@@ -415,6 +415,83 @@ describe('big replies', () => {
     const text = await response.text();
     assert.ok(text.length < Buffer.byteLength(text) && Buffer.byteLength(text) > 65_536);
     assert.equal(JSON.parse(text).profiles.length, crowd.length);
+  });
+});
+
+describe('requests that arrive slowly', () => {
+  const body = JSON.stringify({ ident: WATCHER, prefixes: ['dddd'], watching: true });
+  let s: Awaited<ReturnType<typeof start>>;
+  let sockets: Socket[];
+  beforeEach(() => {
+    sockets = [];
+  });
+  afterEach(async () => {
+    for (const socket of sockets) socket.destroy(); // close() would wait for them
+    await s.close();
+  });
+
+  // Sends a call without the last character of its body. The reply collects in `heard`.
+  const begin = () =>
+    new Promise<{ socket: Socket; heard: () => string }>((resolve) => {
+      let heard = '';
+      const socket = connect(s.port, '127.0.0.1', () => {
+        const head = `POST /v7/presence HTTP/1.1\r\nhost: x\r\nauthorization: Bearer ${BOB_SECRET}\r\ncontent-length: ${body.length}\r\n\r\n`;
+        socket.write(head + body.slice(0, -1), () => resolve({ socket, heard: () => heard }));
+      });
+      sockets.push(socket);
+      // A reset is an error to the socket.
+      socket
+        .on('error', () => {})
+        .on('data', (data) => {
+          heard += data;
+        });
+    });
+  const closed = (socket: Socket) => socket.closed || new Promise((resolve) => socket.once('close', resolve));
+  const finish = async ({ socket, heard }: Awaited<ReturnType<typeof begin>>) => {
+    socket.write(body.slice(-1));
+    await once(socket, 'data');
+    assert.match(heard(), /^HTTP\/1.1 200 /);
+  };
+
+  it('gives up on one that is not there in time', async () => {
+    s = await start({ requestMs: 200 });
+    const { socket, heard } = await begin();
+    await closed(socket);
+    assert.match(heard(), /^HTTP\/1.1 408 /);
+  });
+
+  it('answers one that is slow but in time', async () => {
+    s = await start({ requestMs: 2000 });
+    const slow = await begin();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await finish(slow);
+  });
+
+  it('takes a body that comes in many small pieces', async () => {
+    s = await start({});
+    const whole = JSON.stringify({ ident: WATCHER, prefixes: Array(200).fill('dddd'), watching: true });
+    const socket = connect(s.port, '127.0.0.1').setNoDelay();
+    sockets.push(socket);
+    socket.write(`POST /v7/presence HTTP/1.1\r\nhost: x\r\nauthorization: Bearer ${BOB_SECRET}\r\ncontent-length: ${whole.length}\r\n\r\n`);
+    for (const piece of whole.match(/.{1,3}/g)!) {
+      socket.write(piece);
+      await new Promise(setImmediate);
+    }
+    const [reply] = await once(socket, 'data');
+    assert.match(String(reply), /^HTTP\/1.1 200 /);
+  });
+
+  it('drops the oldest when too many are on their way', async () => {
+    s = await start({ maxBodies: 2 });
+    const first = await begin();
+    // A whole call, so that the server has surely seen the one before.
+    assert.equal((await s.look(['dddd'])).status, 200);
+    const second = await begin();
+    // The next whole call is the third. Twice, because the first of them may overtake the one before.
+    for (let i = 0; i < 2; i++) assert.equal((await s.look(['dddd'])).status, 200);
+    await closed(first.socket);
+    assert.equal(first.heard(), '');
+    await finish(second);
   });
 });
 

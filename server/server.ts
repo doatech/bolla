@@ -71,6 +71,8 @@ export type Options = {
   bigBatchesPerClient?: number;
   maxBigBatches?: number;
   bigReplyMs?: number;
+  requestMs?: number;
+  maxBodies?: number;
   profileTtlDays?: number;
   pluginDir?: string;
   publicUrl?: string;
@@ -104,6 +106,10 @@ export function createServer({
   bigBatchesPerClient = 20,
   maxBigBatches = 300,
   bigReplyMs = 120_000,
+  // A request has to arrive in full within this time. The plugin gives up on a call after 10 seconds as well.
+  requestMs = 10_000,
+  // Bodies that are still arriving, each with up to about twice MAX_BODY_BYTES in memory.
+  maxBodies = 1000,
   profileTtlDays = 60,
   pluginDir = fileURLToPath(new URL('../dist/', import.meta.url)),
   publicUrl = 'http://127.0.0.1:8787',
@@ -160,16 +166,33 @@ export function createServer({
     if (!before || before.job !== shown.job || before.state !== shown.state) live.nudge(profiles.friendAudience(ident));
   }
 
+  // Oldest first. A body is normally there within milliseconds, so when there are too many, the oldest is one that stopped coming.
+  const arriving = new Set<IncomingMessage>();
   async function readJson(req: IncomingMessage): Promise<unknown> {
-    const chunks: Buffer[] = [];
+    if (arriving.size >= maxBodies) {
+      const [oldest] = arriving;
+      arriving.delete(oldest);
+      oldest.socket.resetAndDestroy();
+    }
+    arriving.add(req);
+    // Copied into one piece as it comes: a body can arrive in thousands of them, and each one kept would take far more memory than its bytes.
+    let body = Buffer.allocUnsafe(1024);
     let size = 0;
-    for await (const chunk of req) {
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) throw new HttpError(413, 'body too large');
-      chunks.push(chunk);
+    try {
+      for await (const chunk of req as AsyncIterable<Buffer>) {
+        if (size + chunk.length > MAX_BODY_BYTES) throw new HttpError(413, 'body too large');
+        if (size + chunk.length > body.length) {
+          const bigger = Buffer.allocUnsafe(Math.min(MAX_BODY_BYTES, Math.max(2 * body.length, size + chunk.length)));
+          body.copy(bigger, 0, 0, size);
+          body = bigger;
+        }
+        size += chunk.copy(body, size);
+      }
+    } finally {
+      arriving.delete(req);
     }
     try {
-      return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      return JSON.parse(body.toString('utf8', 0, size));
     } catch {
       throw new HttpError(400, 'invalid JSON');
     }
@@ -396,7 +419,9 @@ export function createServer({
 
   const json = (value: unknown) => Buffer.from(JSON.stringify(value));
 
-  const server = http.createServer(async (req, res) => {
+  // Node answers a request that takes longer with 408 and closes the connection. It looks for those only every so often.
+  const patience = { requestTimeout: requestMs, headersTimeout: requestMs, connectionsCheckingInterval: requestMs / 4 };
+  const server = http.createServer(patience, async (req, res) => {
     let status = 500;
     let body: Buffer | undefined = json({ error: 'internal error' });
     let type: string | undefined;
