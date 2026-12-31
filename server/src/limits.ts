@@ -112,29 +112,32 @@ export function createLimits({
   // claims: also so that one address cannot fill the table.
   const claims = identLimit(newProfilesPerDay, DAY_MS);
 
-  // Each one makes this server ask Discord, which shuts out an address that sends too many requests it has to refuse. So those have a limit
-  // for all together as well, and a small one for each address, or a few addresses could use up what is there for everyone.
+  // Each one makes this server ask Discord, which shuts out an address that sends too many requests it has to refuse (401, 403 and 429). So
+  // those have a limit for all together as well. An access that Discord doesn't know (401) has a small limit for each address, or a few
+  // addresses could use up what is there for everyone. The others say nothing about who asked.
   const signIns = new Map<string | undefined, number>(); // address -> how many this hour
   const refusedSignIns = new Map<string | undefined, number>(); // address -> how many of them Discord refused, or has not answered yet
   const forgetSignIns = clearedEvery(HOUR_MS, signIns);
   const forgetRefusedSignIns = clearedEvery(HOUR_MS, refusedSignIns);
-  // Returns what to call when Discord did not refuse it, or nothing when Discord may not be asked.
+  // Returns what to call with the status of Discord's answer, 0 when there was none. Nothing when Discord may not be asked.
   function signIn(client: string | undefined) {
     forgetSignIns();
     forgetRefusedSignIns();
     const calls = budgetsOf(client, signInsPerHour);
-    const refusals = [...budgetsOf(client, refusedSignInsPerHour), ['all', maxRefusedSignInsPerHour] as const];
+    const unknown = budgetsOf(client, refusedSignInsPerHour);
+    const refusals = [...unknown, ['all', maxRefusedSignInsPerHour] as const];
     const isOver = (counted: typeof signIns, budgets: typeof refusals) => budgets.some(([key, limit]) => (counted.get(key) ?? 0) >= limit);
     if (isOver(signIns, calls) || isOver(refusedSignIns, refusals)) return undefined;
     for (const [key] of calls) signIns.set(key, (signIns.get(key) ?? 0) + 1);
     for (const [key] of refusals) refusedSignIns.set(key, (refusedSignIns.get(key) ?? 0) + 1);
     const hour = Math.floor(now() / HOUR_MS);
-    return () => {
+    return (status: number) => {
       // In another hour it is no longer counted.
       if (Math.floor(now() / HOUR_MS) !== hour) return;
+      const kept = status === 401 ? refusals : status === 403 || status === 429 ? [refusals.at(-1)!] : [];
       for (const [key] of refusals) {
         const counted = refusedSignIns.get(key);
-        if (counted) refusedSignIns.set(key, counted - 1);
+        if (counted && !kept.some(([k]) => k === key)) refusedSignIns.set(key, counted - 1);
       }
     };
   }

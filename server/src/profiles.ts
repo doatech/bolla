@@ -327,7 +327,25 @@ export function createProfiles({
 
   // From here on the character belongs to this Discord account, and is published by whoever makes this call. On a new PC that is someone with
   // another token, and the PC before is out. Returns whether there was one.
-  function register(req: IncomingMessage, client: string | undefined, ident: string, account: string): boolean {
+  // Nothing tells which characters belong to a person, so this is asked for each one: of the banned ones, and to count an account's.
+  const isOf = (account: string) => (profile: { id: string; code: string }) =>
+    profile.code === vault.codeOf(account, vault.identOf(profile.id));
+
+  // How many characters the account has, for register, which can't wait. In a full table the count takes long enough to keep everyone
+  // waiting, so it stops in between. Undefined for a character the account has already, which needs no room.
+  async function charactersBefore(ident: string, account: string) {
+    if ((selectProfile.get(idOf(ident)) as StoredProfile | undefined)?.code === vault.codeOf(account, ident)) return undefined;
+    const all = registered.all() as { id: string; code: string }[];
+    let has = 0;
+    for (let from = 0; from < all.length; from += 1000) {
+      if (from > 0) await new Promise(setImmediate);
+      has += all.slice(from, from + 1000).filter(isOf(account)).length;
+    }
+    return has;
+  }
+
+  // has: what charactersBefore said.
+  function register(req: IncomingMessage, client: string | undefined, ident: string, account: string, has?: number): boolean {
     const [id, hash, code] = [idOf(ident), ownerHash(req), vault.codeOf(account, ident)];
     const existing = selectProfile.get(id) as StoredProfile | undefined;
     const isOwner = existing?.owner_hash === hash;
@@ -335,21 +353,18 @@ export function createProfiles({
     // The owner may change to another account.
     if (existing && !isOwner && existing.code !== code) throw taken();
     if (isBanned.get(id)) throw new HttpError(403, 'we removed it');
-    // Nothing tells which characters belong to a person, so this asks for each banned one whether it was theirs.
-    const isBannedAccount = (bannedCodes.all() as { id: string; code: string }[]).some(
-      (ban) => ban.code === vault.codeOf(account, vault.identOf(ban.id)),
-    );
+    const isBannedAccount = (bannedCodes.all() as { id: string; code: string }[]).some(isOf(account));
     if (isBannedAccount) throw new HttpError(403, 'your Discord account is banned');
+    // One that comes to the account, new or from another account. Counted here only if the character has changed hands since it was asked.
+    if (existing?.code !== code) {
+      has ??= (registered.all() as { id: string; code: string }[]).filter(isOf(account)).length;
+      if (has >= charactersPerAccount) throw new HttpError(403, `your Discord account already has ${charactersPerAccount} characters`);
+    }
     if (existing) {
       registerProfile.run({ $hash: hash, $code: code, $now: now(), $id: id });
       return !isOwner;
     }
     refuseWhenFull();
-    // As with the bans, only asking for each one tells whether it is this account's. That takes a moment in a full table, so only for a new one.
-    const has = (registered.all() as { id: string; code: string }[]).filter(
-      (profile) => profile.code === vault.codeOf(account, vault.identOf(profile.id)),
-    ).length;
-    if (has >= charactersPerAccount) throw new HttpError(403, `your Discord account already has ${charactersPerAccount} characters`);
     const { last } = nextRev.get()!;
     insertProfile.run(id, hash, NEVER_PUBLISHED, last, now(), 1, vault.seal(JSON.stringify(parseProfile({})), id), code);
     return false;
@@ -444,6 +459,7 @@ export function createProfiles({
     unfriend,
     block,
     unblock,
+    charactersBefore,
     register,
     store,
     unshare,

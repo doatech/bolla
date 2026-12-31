@@ -250,11 +250,12 @@ export function createServer({
   const calls: Record<string, (call: Call) => Reply | undefined | Promise<Reply>> = {
     async 'POST register'({ req, client, ident, body }) {
       const access = match(body.access, 'access', ACCESS);
-      const notRefused = limits.signIn(client);
-      if (!notRefused) throw new HttpError(403, 'too many characters, try again in an hour');
-      const account = await discord.accountOf(access, notRefused);
+      const answered = limits.signIn(client);
+      if (!answered) throw new HttpError(403, 'too many characters, try again in an hour');
+      const account = await discord.accountOf(access, answered);
+      const has = await profiles.charactersBefore(ident, account);
       // If it was on another PC before, that one is out.
-      if (transaction(db, () => profiles.register(req, client, ident, account))) live.close(ident);
+      if (transaction(db, () => profiles.register(req, client, ident, account, has))) live.close(ident);
       return [204];
     },
 
