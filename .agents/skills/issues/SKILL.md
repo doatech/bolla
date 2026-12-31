@@ -1,9 +1,9 @@
 ---
-name: open-issue
-description: How to write and open a GitHub issue for Bolla. Use whenever you open, rewrite or split an issue, bug report or feature request in this repository.
+name: issues
+description: How to write, open and groom a GitHub issue for Bolla. Use whenever you open, rewrite, split or groom an issue, bug report or feature request in this repository.
 ---
 
-# Open an issue
+# Issues
 
 Players read the issues too. Someone who plays the game but doesn't read code should understand yours in half a minute.
 
@@ -52,3 +52,15 @@ gh api repos/doatech/bolla/issues -f title="…" -F body=@/path/to/issue.md -f t
 - **Labels:** only for what type and status don't say, such as `question`.
 
 Give the person the link. If you can't open it, give them the title, text and type.
+
+## Groom it
+
+Grooming gets an issue from `Backlog` to `Todo`, so that someone can build it without asking anything. Don't build it yet.
+
+1. **Check it.** Does the newest version still behave like this? Does the wish fit `docs/PRODUCT.md` and `docs/DESIGN.md`? If it breaks a rule there, tell the owner before you go on.
+2. **Keep it small.** Look for the simplest change that solves the problem, and split off what can be released on its own.
+3. **Rewrite it** as above. If someone else opened it, keep their text folded in at the end, without anything private.
+4. **Settle what is open.** Ask the owner everything at once, each with a suggestion. Comment to the reporter only if the owner agrees.
+5. **Set `Todo`** once nothing is open. An issue from someone else also needs the owner's yes, because `Todo` is what gets built.
+
+Tell the owner what would be built, how big it is and what you added.
