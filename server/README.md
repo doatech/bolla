@@ -61,7 +61,7 @@ The commands are in [AGENTS.md](../AGENTS.md#build-and-test). Run `node --test` 
 
 ## API
 
-All responses are JSON (`cache-control: no-store`) except the plugin zip and icon; errors are `{"error": "..."}`. Three have a `reason` as well: `taken` when the ident belongs to another token, `discord` when the character has to be registered first, `discordDown` when Discord couldn't be asked. Request bodies are read as JSON whatever the content type, and capped at 49152 bytes.
+All responses are JSON (`cache-control: no-store`) except the plugin zip and icon; errors are `{"error": "..."}`. Three have a `reason` as well: `taken` when the ident belongs to another token, `discord` when the character has to be registered first, `discordDown` when Discord couldn't be asked, or too many registrations are waiting. Request bodies are read as JSON whatever the content type, and capped at 49152 bytes.
 
 Every call under `/v7/` has the character it is for in its body, as `ident`, also with `DELETE`. Addresses hold no ident, because they end up in logs.
 
@@ -108,12 +108,12 @@ Nothing proves who plays a character: the server only gets a hash of a name. So 
 3. The server asks `GET https://discord.com/api/v10/oauth2/@me` with it, and checks that it was given to the application "Bolla" and whose it is. It uses the account's ID and nothing else of the answer.
 4. It stores a code: an HMAC of the account's ID and the ident, made with a key derived from [the key](#the-key). Neither the access token nor the ID, a name or a picture is stored or logged.
 
-So the codes don't say whose they are, and don't show which of them belong to one person. Whoever has the key and a Discord ID can check whether the two fit; the server does that itself for bans. A Discord picture in a profile has such an ID in its link.
+So the codes don't say whose they are, and don't show which of them belong to one person. Whoever has the key and a Discord ID can check whether the two fit; the server does that itself for bans and to count an account's characters. A Discord picture in a profile has such an ID in its link.
 
 - **Another PC:** the same account gets the character with its friends and blocks, whatever the token. The one before is out until it registers again. The first `PUT /v7/profiles` from there doesn't replace the profile, but returns it (`returned`), so the plugin can take it over. It then publishes with `seen: true`, and only that overwrites anything. The server remembers this, so a lost answer or a crash in between costs no profile. Whoever gets into someone's Discord account can do the same.
 - **Another account** gets 403 with `reason: "taken"`. The owner itself may change to another account.
 - **A ban** keeps the code. For each banned character the server checks whether this account had it, so the same person can't register any other. A character that was banned while it had no profile has no code, and only that one is banned.
-- **Limits:** 40 calls per hour for each client address (`signInsPerHour`) and 4500 for all together, because Discord shuts out an address that sends 10,000 refused requests in 10 minutes, and those of two hours can come within minutes. An account can register any number of characters. New idents count for `NEW_PROFILES_PER_DAY`.
+- **Limits:** 40 calls per hour for each client address (`signInsPerHour`). Of calls that Discord refuses, 5 per hour for each address and 4500 for all together, because Discord shuts out an address that sends 10,000 refused requests in 10 minutes, and those of two hours can come within minutes. One that Discord has not answered yet counts as refused. An account can have 100 characters: when one comes to it, new or from another account, the server asks for each stored code whether it is this account's, as for a ban. Those counts run one after the other, and with 50 waiting a further registration gets 503 with `reason: "discordDown"`, on which the plugin tries again by itself. New idents count for `NEW_PROFILES_PER_DAY`.
 - **When Discord is down,** registered characters go on as always. Only registering has to wait. `REQUIRE_DISCORD=0` lifts the need for it.
 
 ### Who is online

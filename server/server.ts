@@ -60,7 +60,9 @@ export type Options = {
   maxProfiles?: number;
   newProfilesPerDay?: number;
   signInsPerHour?: number;
-  maxSignInsPerHour?: number;
+  refusedSignInsPerHour?: number;
+  maxRefusedSignInsPerHour?: number;
+  charactersPerAccount?: number;
   watchersPerHour?: number;
   streamsPerClient?: number;
   maxStreams?: number;
@@ -91,7 +93,10 @@ export function createServer({
   newProfilesPerDay = 20,
   // Registering a character asks Discord once. Discord allows 10,000 refused requests in 10 minutes, and those of two hours can all come right before and after the full hour.
   signInsPerHour = 40,
-  maxSignInsPerHour = 4500,
+  refusedSignInsPerHour = 5,
+  maxRefusedSignInsPerHour = 4500,
+  // More than anyone has: the game allows 40 for each of its own accounts.
+  charactersPerAccount = 100,
   watchersPerHour = 20,
   // Live connections: each costs about 13 KB of memory. Whoever gets none polls, as everyone did before there were any.
   streamsPerClient = 20,
@@ -124,7 +129,8 @@ export function createServer({
     watchersPerHour,
     newProfilesPerDay,
     signInsPerHour,
-    maxSignInsPerHour,
+    refusedSignInsPerHour,
+    maxRefusedSignInsPerHour,
     streamsPerClient,
     downloadsPerClient,
     maxDownloads,
@@ -132,7 +138,7 @@ export function createServer({
     maxBigBatches,
   });
   const presence = createPresence(now);
-  const profiles = createProfiles({ db, vault, now, presence, limits, maxProfiles, profileTtlDays, requireDiscord });
+  const profiles = createProfiles({ db, vault, now, presence, limits, maxProfiles, charactersPerAccount, profileTtlDays, requireDiscord });
   const discord = createDiscord(discordUrl);
   const live = createLive({ streams: limits.streams, maxStreams, nudgeGapMs, nudgeSpreadMs, owns: profiles.owns });
 
@@ -244,10 +250,11 @@ export function createServer({
   const calls: Record<string, (call: Call) => Reply | undefined | Promise<Reply>> = {
     async 'POST register'({ req, client, ident, body }) {
       const access = match(body.access, 'access', ACCESS);
-      if (!limits.maySignIn(client)) throw new HttpError(403, 'too many characters, try again in an hour');
-      const account = await discord.accountOf(access);
+      const notRefused = limits.signIn(client);
+      if (!notRefused) throw new HttpError(403, 'too many characters, try again in an hour');
+      const account = await discord.accountOf(access, notRefused);
       // If it was on another PC before, that one is out.
-      if (transaction(db, () => profiles.register(req, client, ident, account))) live.close(ident);
+      if (await profiles.register(req, client, ident, account)) live.close(ident);
       return [204];
     },
 

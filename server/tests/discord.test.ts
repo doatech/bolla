@@ -215,15 +215,90 @@ describe('registering a character with Discord', () => {
     assert.equal((await s.put(BEN)).status, 200);
   });
 
-  it('asks Discord only so often, for one address and for all', async () => {
+  const TOO_MANY = { status: 403, body: { error: 'too many characters, try again in an hour' } };
+  const real = (address: string) => register(ANN, access(ONE), secretOf(ANN), address);
+  const junk = (address: string) => register(ANN, 'made-up-access', secretOf(ANN), address);
+
+  it('asks Discord only so often for one address', async () => {
     await s.close();
-    s = await open({ signInsPerHour: 2, maxSignInsPerHour: 3 });
-    const from = (address: string) => register(ANN, access(ONE), secretOf(ANN), address);
-    assert.equal((await from('192.0.2.1')).status, 204);
-    assert.equal((await from('192.0.2.1')).status, 204);
-    assert.deepEqual(await from('192.0.2.1'), { status: 403, body: { error: 'too many characters, try again in an hour' } });
-    assert.equal((await from('192.0.2.2')).status, 204);
-    assert.equal((await from('192.0.2.3')).status, 403);
+    s = await open({ signInsPerHour: 2 });
+    assert.equal((await real('192.0.2.1')).status, 204);
+    assert.equal((await real('192.0.2.1')).status, 204);
+    assert.deepEqual(await real('192.0.2.1'), TOO_MANY);
+    assert.equal((await real('192.0.2.2')).status, 204);
+    assert.equal(asked.length, 3);
+  });
+
+  it('lets one address, and all together, have only so many that Discord refuses', async () => {
+    await s.close();
+    s = await open({ refusedSignInsPerHour: 2, maxRefusedSignInsPerHour: 3 });
+    // What Discord confirms does not count.
+    for (let i = 0; i < 4; i++) assert.equal((await real('192.0.2.1')).status, 204);
+    for (let i = 0; i < 2; i++) assert.equal((await junk('192.0.2.1')).body.reason, 'discord');
+    assert.deepEqual(await junk('192.0.2.1'), TOO_MANY);
+    assert.deepEqual(await real('192.0.2.1'), TOO_MANY);
+    assert.equal((await real('192.0.2.2')).status, 204);
+    assert.equal((await junk('192.0.2.2')).body.reason, 'discord');
+    // Now nobody may ask any more, or Discord would shut this server out.
+    assert.deepEqual(await real('192.0.2.3'), TOO_MANY);
+    assert.equal(asked.length, 8);
+  });
+
+  it('counts as refused only what Discord counts', async () => {
+    await s.close();
+    s = await open({ refusedSignInsPerHour: 1 });
+    status = 500;
+    for (let i = 0; i < 3; i++) assert.deepEqual(await real('192.0.2.1'), DOWN);
+    status = 429;
+    assert.deepEqual(await real('192.0.2.1'), DOWN);
+    status = 200;
+    assert.deepEqual(await real('192.0.2.1'), TOO_MANY);
+    // Nor one that Discord never got.
+    await new Promise((resolve) => discord.close(resolve).closeAllConnections());
+    for (let i = 0; i < 2; i++) assert.deepEqual(await real('192.0.2.2'), DOWN);
+  });
+
+  it('lets one account have only so many characters', async () => {
+    await s.close();
+    s = await open({ charactersPerAccount: 2 });
+    assert.equal((await register(ANN)).status, 204);
+    assert.equal((await register(BEN)).status, 204);
+    assert.deepEqual(await register(CID), { status: 403, body: { error: 'your Discord account already has 2 characters' } });
+    assert.equal((await register(CID, access(TWO))).status, 204);
+    // Those it has go on, also on a new PC.
+    assert.equal((await register(ANN)).status, 204);
+    const newPc = 'new-pc-'.padEnd(43, 'x');
+    assert.equal((await register(BEN, access(ONE), newPc)).status, 204);
+    // Nor by way of another account.
+    assert.deepEqual(await register(CID, access(ONE)), { status: 403, body: { error: 'your Discord account already has 2 characters' } });
+    assert.equal((await register(ANN, access(TWO))).status, 204);
+    assert.deepEqual(await register(ANN, access(TWO)), { status: 204, body: undefined });
+    assert.deepEqual(await register(BEN, access(TWO), newPc), {
+      status: 403,
+      body: { error: 'your Discord account already has 2 characters' },
+    });
+    await s.remove(ANN);
+    assert.equal((await register(BEN, access(TWO), newPc)).status, 204);
+    assert.equal((await register(DEE)).status, 204);
+  });
+
+  it('lets no more through when they come at once', async () => {
+    await s.close();
+    s = await open({ charactersPerAccount: 2 });
+    const all = await Promise.all([ANN, BEN, CID, DEE].map((who) => register(who)));
+    assert.deepEqual(all.map((reply) => reply.status).sort(), [204, 204, 403, 403]);
+  });
+
+  it('counts those that Discord has not answered yet as refused', async () => {
+    await s.close();
+    s = await open({ refusedSignInsPerHour: 2 });
+    const all = await Promise.all([junk('192.0.2.1'), junk('192.0.2.1'), junk('192.0.2.1'), junk('192.0.2.2')]);
+    assert.deepEqual(all.map((reply) => reply.body.reason ?? reply.body.error).sort(), [
+      'discord',
+      'discord',
+      'discord',
+      TOO_MANY.body.error,
+    ]);
     assert.equal(asked.length, 3);
   });
 });

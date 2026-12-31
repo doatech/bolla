@@ -1,12 +1,15 @@
 import type { IncomingMessage } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
-import type { Vault } from './database.ts';
+import { transaction, type Vault } from './database.ts';
 import { DAY_MS, type Limits } from './limits.ts';
 import type { Presence } from './presence.ts';
 import { type Askers, HttpError, MAX_BLOCKS, ownerHash, type Profile, parseProfile } from './validate.ts';
 
 const MAX_FRIENDS = 300;
 const MAX_INCOMING = 100;
+// Registrations that wait for their turn to count an account's characters. In a full table each takes about 80 ms, and the plugin gives up
+// on a call after 10 seconds.
+const MAX_WAITING = 50;
 // The rev of a profile that registering or the owner's give has made for a player, until they publish. It is hidden like one for friends only,
 // and has none: whoever had the character before can still be online with it.
 export const NEVER_PUBLISHED = 0;
@@ -41,6 +44,7 @@ export function createProfiles({
   presence,
   limits: { watchers, claims },
   maxProfiles,
+  charactersPerAccount,
   profileTtlDays,
   requireDiscord,
 }: {
@@ -50,6 +54,7 @@ export function createProfiles({
   presence: Presence;
   limits: Pick<Limits, 'watchers' | 'claims'>;
   maxProfiles: number;
+  charactersPerAccount: number;
   profileTtlDays: number;
   requireDiscord: boolean;
 }) {
@@ -77,6 +82,7 @@ export function createProfiles({
       owner_hash = $hash, code = $code, last_seen = $now where id = $id`);
   const isBanned = db.prepare('select 1 from bans where id = ?');
   const bannedCodes = db.prepare('select id, code from bans where code is not null');
+  const registered = db.prepare('select id, code from profiles where code is not null');
 
   // Null when it was changed on the disk and can't be decrypted any more: that must cost only itself, not everyone whose answer it is part of.
   // In the log once, not with every call.
@@ -322,9 +328,46 @@ export function createProfiles({
     return theirs !== undefined || (mine !== undefined && seen !== undefined && takes(seen.requests, mine.near));
   }
 
+  // Nothing tells which characters belong to a person, so this is asked for each one: of the banned ones, and to count an account's.
+  const isOf = (account: string) => (profile: { id: string; code: string }) =>
+    profile.code === vault.codeOf(account, vault.identOf(profile.id));
+
+  // In a full table the count takes long enough to keep everyone waiting, so it stops in between.
+  async function charactersOf(account: string) {
+    const all = registered.all() as { id: string; code: string }[];
+    let has = 0;
+    for (let from = 0; from < all.length; from += 1000) {
+      if (from > 0) await new Promise(setImmediate);
+      has += all.slice(from, from + 1000).filter(isOf(account)).length;
+    }
+    return has;
+  }
+
+  // Those that need the count, one after the other: each count holds all rows for a moment, and has to see what the one before stored.
+  let turn: Promise<unknown> = Promise.resolve();
+  let waiting = 0;
+
   // From here on the character belongs to this Discord account, and is published by whoever makes this call. On a new PC that is someone with
   // another token, and the PC before is out. Returns whether there was one.
-  function register(req: IncomingMessage, client: string | undefined, ident: string, account: string): boolean {
+  async function register(req: IncomingMessage, client: string | undefined, ident: string, account: string): Promise<boolean> {
+    const take = (has: number) => transaction(db, () => registerWith(has, req, client, ident, account));
+    // One that the account has already needs no room.
+    if ((selectProfile.get(idOf(ident)) as StoredProfile | undefined)?.code === vault.codeOf(account, ident)) return take(0);
+    // With the reason for which the plugin tries again by itself, and goes on showing others meanwhile.
+    if (waiting >= MAX_WAITING)
+      throw new HttpError(503, 'too many registrations right now, will try again in about two minutes', 'discordDown');
+    waiting++;
+    const mine = turn.then(async () => take(await charactersOf(account)));
+    turn = mine.catch(() => {});
+    try {
+      return await mine;
+    } finally {
+      waiting--;
+    }
+  }
+
+  // has: how many characters the account has.
+  function registerWith(has: number, req: IncomingMessage, client: string | undefined, ident: string, account: string): boolean {
     const [id, hash, code] = [idOf(ident), ownerHash(req), vault.codeOf(account, ident)];
     const existing = selectProfile.get(id) as StoredProfile | undefined;
     const isOwner = existing?.owner_hash === hash;
@@ -332,11 +375,11 @@ export function createProfiles({
     // The owner may change to another account.
     if (existing && !isOwner && existing.code !== code) throw taken();
     if (isBanned.get(id)) throw new HttpError(403, 'we removed it');
-    // Nothing tells which characters belong to a person, so this asks for each banned one whether it was theirs.
-    const isBannedAccount = (bannedCodes.all() as { id: string; code: string }[]).some(
-      (ban) => ban.code === vault.codeOf(account, vault.identOf(ban.id)),
-    );
+    const isBannedAccount = (bannedCodes.all() as { id: string; code: string }[]).some(isOf(account));
     if (isBannedAccount) throw new HttpError(403, 'your Discord account is banned');
+    // One that comes to the account, new or from another account.
+    if (existing?.code !== code && has >= charactersPerAccount)
+      throw new HttpError(403, `your Discord account already has ${charactersPerAccount} characters`);
     if (existing) {
       registerProfile.run({ $hash: hash, $code: code, $now: now(), $id: id });
       return !isOwner;
