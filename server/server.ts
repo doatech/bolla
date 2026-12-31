@@ -493,7 +493,7 @@ export function createServer({
       }
     },
   });
-  // Only once it has the port, so that a second server doesn't take the socket from the one that runs.
+  // Only once it has the port, so that a second one started by mistake doesn't take the socket from the one that runs.
   if (statsSocket) server.on('listening', () => stats.open(statsSocket));
 
   // It would wait for the live connections to end by themselves.

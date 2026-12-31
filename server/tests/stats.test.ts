@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -98,6 +98,37 @@ describe('stats for the owner', { skip: process.platform === 'win32' }, () => {
     }
   });
 
+  it('lets players in while it counts, and counts once for everyone who asks', async () => {
+    const s = await startWithStats();
+    try {
+      let done = false;
+      const counting = Promise.all([stats(), stats()]).finally(() => {
+        done = true;
+      });
+      let served = 0;
+      while (!done) {
+        await s.put(ANN);
+        served++;
+      }
+      const [first, second] = await counting;
+      assert.deepEqual(first.profiles, second.profiles);
+      assert.ok(served > 1);
+    } finally {
+      await s.close();
+    }
+  });
+
+  it('stops quietly in the middle of a count', async (t) => {
+    const logged = t.mock.method(console, 'error', () => {});
+    const s = await startWithStats();
+    const asked = ask(statsSocket).catch(() => {});
+    while (!(await s.call('GET', '/healthz')).body.ok);
+    await s.close();
+    await asked;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(logged.mock.callCount(), 0);
+  });
+
   it('gives numbers only, and the version', async () => {
     const s = await startWithStats();
     try {
@@ -160,6 +191,7 @@ describe('stats for the owner', { skip: process.platform === 'win32' }, () => {
       const ended = new Promise((resolve) => child.once('exit', resolve));
       try {
         assert.equal((await ask(statsSocket)).status, 200);
+        assert.equal(statSync(statsSocket).mode & 0o777, 0o600);
       } finally {
         child.kill(signal);
         await ended;
