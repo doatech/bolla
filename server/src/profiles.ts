@@ -353,7 +353,9 @@ export function createProfiles({
     const take = (has: number) => transaction(db, () => registerWith(has, req, client, ident, account));
     // One that the account has already needs no room.
     if ((selectProfile.get(idOf(ident)) as StoredProfile | undefined)?.code === vault.codeOf(account, ident)) return take(0);
-    if (waiting >= MAX_WAITING) throw new HttpError(429, 'too many requests');
+    // With the reason for which the plugin tries again by itself, and goes on showing others meanwhile.
+    if (waiting >= MAX_WAITING)
+      throw new HttpError(503, 'too many registrations right now, will try again in about two minutes', 'discordDown');
     waiting++;
     const mine = turn.then(async () => take(await charactersOf(account)));
     turn = mine.catch(() => {});
