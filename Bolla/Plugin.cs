@@ -125,7 +125,7 @@ public sealed class Plugin : IDalamudPlugin
 
     // .NET tries the addresses of a server one after the other, so for someone whose IPv6 is broken every request would time out before it gets
     // to IPv4. This tries them almost at once and takes the first that answers.
-    internal static SocketsHttpHandler NewHttpHandler() => new() { ConnectCallback = new HappyEyeballsCallback().ConnectCallback };
+    internal static SocketsHttpHandler NewHttpHandler() => new() { ConnectCallback = CancellableConnect.Of(new HappyEyeballsCallback().ConnectCallback) };
 
     // .NET compiles a method when it first runs. For the first frame of a window that is hundreds at once, which froze the game for a moment.
     // Not the drawings: they are many, few of them are ever seen, and they run on another thread.
