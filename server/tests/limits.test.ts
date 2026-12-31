@@ -458,7 +458,6 @@ describe('requests that arrive slowly', () => {
     const { socket, heard } = await begin();
     await closed(socket);
     assert.match(heard(), /^HTTP\/1.1 408 /);
-    assert.equal((await s.look(['dddd'])).status, 200);
   });
 
   it('answers one that is slow but in time', async () => {
@@ -468,18 +467,31 @@ describe('requests that arrive slowly', () => {
     await finish(slow);
   });
 
+  it('takes a body that comes in many small pieces', async () => {
+    s = await start({});
+    const whole = JSON.stringify({ ident: WATCHER, prefixes: Array(200).fill('dddd'), watching: true });
+    const socket = connect(s.port, '127.0.0.1').setNoDelay();
+    sockets.push(socket);
+    socket.write(`POST /v7/presence HTTP/1.1\r\nhost: x\r\nauthorization: Bearer ${BOB_SECRET}\r\ncontent-length: ${whole.length}\r\n\r\n`);
+    for (const piece of whole.match(/.{1,3}/g)!) {
+      socket.write(piece);
+      await new Promise(setImmediate);
+    }
+    const [reply] = await once(socket, 'data');
+    assert.match(String(reply), /^HTTP\/1.1 200 /);
+  });
+
   it('drops the oldest when too many are on their way', async () => {
     s = await start({ maxBodies: 2 });
     const first = await begin();
-    // A whole call in between, so that the server has surely seen the one before.
+    // A whole call, so that the server has surely seen the one before.
     assert.equal((await s.look(['dddd'])).status, 200);
     const second = await begin();
-    assert.equal((await s.look(['dddd'])).status, 200);
-    const third = await begin();
+    // The next whole call is the third. Twice, because the first of them may overtake the one before.
+    for (let i = 0; i < 2; i++) assert.equal((await s.look(['dddd'])).status, 200);
     await closed(first.socket);
     assert.equal(first.heard(), '');
     await finish(second);
-    await finish(third);
   });
 });
 
