@@ -27,7 +27,7 @@ First from other players, also with a changed plugin, and also from those you bl
 - **Neither side trusts the other.** The server checks every field and limits requests. The plugin limits and checks replies, follows no redirects, and keeps a name only if it matches the hash. The server's message to everyone is only drawn as text, cut to a few lines, and nothing in it can be clicked.
 - **Nothing happens without a click.** Bolla opens a page or does something in the game only then, and never sends a chat message itself. For an address under "Other", it shows all of it and asks first.
 - **A game patch may stop one thing, not the game.** Every read of the game's memory is guarded, so that the rest goes on.
-- **Nobody reads what players have stored,** also not to find a bug. Use test data. The server's log has no requests, names or addresses.
+- **Nobody reads what players have stored,** also not to find a bug. Use test data. The server's log has no requests, names or addresses, and its stats are totals only, which never leave the machine by themselves.
 
 ## Risks we accept
 
