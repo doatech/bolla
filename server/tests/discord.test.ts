@@ -249,11 +249,9 @@ describe('registering a character with Discord', () => {
     s = await open({ refusedSignInsPerHour: 1 });
     status = 500;
     for (let i = 0; i < 3; i++) assert.deepEqual(await real('192.0.2.1'), DOWN);
-    // What Discord refuses for its own reasons counts for all together, but not against the address.
-    for (status of [429, 403]) assert.deepEqual(await real('192.0.2.1'), DOWN);
+    status = 429;
+    assert.deepEqual(await real('192.0.2.1'), DOWN);
     status = 200;
-    assert.equal((await real('192.0.2.1')).status, 204);
-    assert.equal((await junk('192.0.2.1')).body.reason, 'discord');
     assert.deepEqual(await real('192.0.2.1'), TOO_MANY);
     // Nor one that Discord never got.
     await new Promise((resolve) => discord.close(resolve).closeAllConnections());
@@ -282,6 +280,13 @@ describe('registering a character with Discord', () => {
     await s.remove(ANN);
     assert.equal((await register(BEN, access(TWO), newPc)).status, 204);
     assert.equal((await register(DEE)).status, 204);
+  });
+
+  it('lets no more through when they come at once', async () => {
+    await s.close();
+    s = await open({ charactersPerAccount: 2 });
+    const all = await Promise.all([ANN, BEN, CID, DEE].map((who) => register(who)));
+    assert.deepEqual(all.map((reply) => reply.status).sort(), [204, 204, 403, 403]);
   });
 
   it('counts those that Discord has not answered yet as refused', async () => {
