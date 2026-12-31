@@ -1,6 +1,6 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.2.113.0</Version>
+    <Version>0.2.114.0</Version>
     <Author>doatech</Author>
     <Name>Bolla</Name>
     <!-- The installer shows this in its list, and the description once the plugin is clicked. -->
