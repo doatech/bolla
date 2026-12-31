@@ -108,7 +108,7 @@ export function createServer({
   bigReplyMs = 120_000,
   // A request has to arrive in full within this time. The plugin gives up on a call after 10 seconds as well.
   requestMs = 10_000,
-  // Bodies that are still arriving, each up to MAX_BODY_BYTES in memory.
+  // Bodies that are still arriving, each with up to about twice MAX_BODY_BYTES in memory.
   maxBodies = 1000,
   profileTtlDays = 60,
   pluginDir = fileURLToPath(new URL('../dist/', import.meta.url)),
