@@ -10,8 +10,8 @@ import { NEVER_PUBLISHED, NOT_SHARED } from './profiles.ts';
 
 // The counts read whole tables.
 const COUNT_EVERY_MS = 60_000;
-// In full tables, counting the friends takes seconds, and nobody else is served meanwhile. So it goes by the first two characters of the id,
-// which is encrypted and so spreads evenly, and lets others in between.
+// In full tables, counting the friends takes seconds, and nobody else is served meanwhile. So it goes by the first two characters of other,
+// which is encrypted and so spreads evenly, and lets others in between. By id it would take several times as long.
 const SLICES = Array.from({ length: 256 }, (_, n) => n.toString(16).padStart(2, '0'));
 
 // What the owner gets to see of how Bolla is used: totals, never anything about one player. It has a socket file of its own, which only the
@@ -34,7 +34,7 @@ export function createStats({
   // Friends have a row on each side, an open request only on one.
   const countFriends = db.prepare(`
     select count(*) as sides, count(*) filter (where exists (select 1 from friends f where f.id = friends.other and f.other = friends.id)) as mutual
-    from friends where id >= ? and id < ? || 'g'`);
+    from friends where other >= ? and other < ? || 'g'`);
   const countRest = db.prepare(`
     select (select count(*) from blocks) as blocks, (select count(*) from bans) as bans,
       (select page_count from pragma_page_count) * (select page_size from pragma_page_size) as databaseBytes`);

@@ -112,7 +112,7 @@ describe('stats for the owner', { skip: process.platform === 'win32' }, () => {
       }
       const [first, second] = await counting;
       assert.deepEqual(first.profiles, second.profiles);
-      assert.ok(served > 1);
+      assert.ok(served > 10); // about 2 when it counts in one go
     } finally {
       await s.close();
     }
