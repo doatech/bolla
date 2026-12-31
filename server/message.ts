@@ -12,7 +12,7 @@ export type Message = { type: (typeof TYPES)[number]; title: string; body: strin
 
 export const MESSAGE: Message | null = {
   type: 'warning',
-  title: 'Server restart on Saturday 2 January',
+  title: 'Server security updates on Sat 2 January',
   body: 'Bolla will go offline once between 01:00 and 03:00 Server Time, for about 5 minutes, up to 10. Please update before then, as versions before 0.2.113 can stay offline until you restart it. Thanks.',
   expires: '2027-01-02T03:00:00Z',
 };
