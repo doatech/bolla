@@ -61,7 +61,7 @@ The commands are in [AGENTS.md](../AGENTS.md#build-and-test). Run `node --test` 
 
 ## API
 
-All responses are JSON (`cache-control: no-store`) except the plugin zip and icon; errors are `{"error": "..."}`. Three have a `reason` as well: `taken` when the ident belongs to another token, `discord` when the character has to be registered first, `discordDown` when Discord couldn't be asked. Request bodies are read as JSON whatever the content type, and capped at 49152 bytes.
+All responses are JSON (`cache-control: no-store`) except the plugin zip and icon; errors are `{"error": "..."}`. Three have a `reason` as well: `taken` when the ident belongs to another token, `discord` when the character has to be registered first, `discordDown` when Discord couldn't be asked, or too many registrations are waiting. Request bodies are read as JSON whatever the content type, and capped at 49152 bytes.
 
 Every call under `/v7/` has the character it is for in its body, as `ident`, also with `DELETE`. Addresses hold no ident, because they end up in logs.
 
