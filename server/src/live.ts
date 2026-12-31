@@ -1,5 +1,6 @@
 import type { ServerResponse } from 'node:http';
 import type { Limits } from './limits.ts';
+import { logError } from './log.ts';
 import { HttpError } from './validate.ts';
 
 // Lets things that happen together, such as a group arriving, count as one.
@@ -75,7 +76,7 @@ export function createLive({
       return true;
     } catch (error) {
       // Such as a database locked for too long. From a timer it would end the whole server, and the player's next poll makes up for it.
-      console.error(`could not write to a live connection: ${(error as Error).message}`);
+      logError(`could not write to a live connection: ${(error as Error).message}`);
       return false;
     }
   }

@@ -9,9 +9,11 @@ import { keyPathFor, openDatabase, transaction } from './src/database.ts';
 import { createDiscord } from './src/discord.ts';
 import { clientKey, createLimits, type Limits } from './src/limits.ts';
 import { createLive } from './src/live.ts';
+import { logError } from './src/log.ts';
 import { ownerTool } from './src/owner.ts';
 import { createPresence, PRESENCE_TTL_MS } from './src/presence.ts';
 import { createProfiles } from './src/profiles.ts';
+import { createStats } from './src/stats.ts';
 import {
   ACCESS,
   askersOf,
@@ -81,6 +83,7 @@ export type Options = {
   requireDiscord?: boolean;
   discordUrl?: string;
   message?: Message | null;
+  statsSocket?: string;
 };
 
 export function createServer({
@@ -121,6 +124,7 @@ export function createServer({
   requireDiscord = true,
   discordUrl = 'https://discord.com',
   message = MESSAGE,
+  statsSocket,
 }: Options = {}) {
   const { db, vault } = openDatabase(dbPath, keyPath, SCHEMA_VERSION);
   const limits = createLimits({
@@ -228,10 +232,12 @@ export function createServer({
     return file.bytes;
   }
 
+  // A hand-edited one may have gained a BOM, which JSON.parse refuses.
+  const pluginManifest = async () => JSON.parse((await pluginFile('Bolla.json', (path) => readFile(path, 'utf8'))).replace(/^\uFEFF/, ''));
+
   // A Dalamud custom plugin repository with the one release in pluginDir.
   async function pluginRepo() {
-    // A hand-edited manifest may have gained a BOM, which JSON.parse refuses.
-    const manifest = JSON.parse((await pluginFile('Bolla.json', (path) => readFile(path, 'utf8'))).replace(/^\uFEFF/, ''));
+    const manifest = await pluginManifest();
     const zip = await pluginFile('latest.zip', (path) => stat(path));
     const download = `${publicUrl.replace(/\/+$/, '')}/plugin/latest.zip`;
     return [
@@ -455,7 +461,7 @@ export function createServer({
         status = error.status;
         body = json({ error: error.message, reason: error.reason });
       } else {
-        console.error(error);
+        logError(error);
       }
     }
     const headers: http.OutgoingHttpHeaders = {
@@ -475,10 +481,26 @@ export function createServer({
   // connection would fail with 502, since the proxy does not retry non-idempotent requests.
   server.keepAliveTimeout = 130_000;
 
+  const stats = createStats({
+    db,
+    now,
+    presence,
+    version: async () => {
+      try {
+        return (await pluginManifest()).AssemblyVersion;
+      } catch {
+        return ''; // none here, or just being replaced
+      }
+    },
+  });
+  // Only once it has the port, so that a second one started by mistake doesn't take the socket from the one that runs.
+  if (statsSocket) server.on('listening', () => stats.open(statsSocket));
+
   // It would wait for the live connections to end by themselves.
   const close = server.close.bind(server);
   server.close = (done) => {
     live.closeAll();
+    stats.close();
     return close(done);
   };
 
@@ -493,7 +515,7 @@ export function createServer({
       profiles.expire();
     } catch (error) {
       // Another process may hold the database lock; the next hour does it.
-      console.error(`could not remove expired profiles: ${(error as Error).message}`);
+      logError(`could not remove expired profiles: ${(error as Error).message}`);
     }
   }, 3_600_000);
   expiry.unref();
@@ -539,6 +561,8 @@ if (isMain && process.argv.length > 2) {
     // Off when Discord is down for long: then characters can be shared without it.
     requireDiscord: process.env.REQUIRE_DISCORD !== '0',
     publicUrl,
+    // Windows has no socket files.
+    statsSocket: process.platform === 'win32' ? undefined : join(dirname(mainDbPath), 'stats.sock'),
   });
   server.listen(port, host, () =>
     console.log(`profile server listening on http://${host}:${port}, data in ${mainDbPath}, plugin links on ${publicUrl}`),

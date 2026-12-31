@@ -105,7 +105,13 @@ export function createPresence(now: () => number) {
     return idents;
   }
 
+  function count() {
+    let n = 0;
+    for (const group of online.values()) for (const { expires } of group.values()) if (expires > now()) n++;
+    return n;
+  }
+
   const sweep = () => [...online.keys()].forEach(dropExpired);
 
-  return { enter, leave, presenceOf, isNear, aroundOf, seenNearBy, playersNear, sweep };
+  return { enter, leave, presenceOf, isNear, aroundOf, seenNearBy, playersNear, count, sweep };
 }

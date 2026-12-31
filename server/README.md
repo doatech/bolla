@@ -18,6 +18,8 @@ The small HTTP server the Bolla plugin talks to. Players who share publish a pro
 | `src/discord.ts` | Asks Discord whose account it is |
 | `src/limits.ts` | Limits per client address |
 | `src/validate.ts` | Checks on everything a client sends |
+| `src/stats.ts` | The totals the owner can look at |
+| `src/log.ts` | Logs unexpected errors and counts them |
 | `src/owner.ts` | The owner's `remove`, `ban`, `unban` and `give` |
 | `tests/` | The tests, one file for each topic; what they share is in `helpers.ts` |
 
@@ -387,6 +389,16 @@ runuser -u bolla -- env DB_PATH=/var/lib/bolla/profiles.db <node> /opt/bolla/ser
 - The others take the ident or `Name@WorldId`. All take effect at once.
 
 Always switch to the `bolla` user, or SQLite may leave a file behind that the service cannot read. The tools refuse to run between a pull that changes the schema and the restart.
+
+**Stats.** The server tells its owner how much it is used, in totals only: players online, profiles, those used in about the last 7 days, friend connections, open requests, blocks and bans, and its own uptime, memory, database size, version and number of unexpected errors since it started. Nothing in it is about one player, and players who appear offline or only look on are not counted as online. Nothing is stored for it. What comes from the database is counted at most once a minute, in small steps so that players don't wait, and only when someone asks.
+
+It is not on the server's port, because Caddy passes everything on to that one. It has a socket file next to the database, `stats.sock`, which only `bolla` and root can open. Never let a proxy pass it on. On the server, as root:
+
+```
+curl -s --unix-socket /var/lib/bolla/stats.sock http://localhost/
+```
+
+If the socket can't be opened, the log says so and everything else works as before. There is none on Windows.
 
 **Node:** an install outside the package manager gets no automatic updates. Update it when Node has a security release; the server takes requests from anyone on the internet.
 

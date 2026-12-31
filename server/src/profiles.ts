@@ -2,6 +2,7 @@ import type { IncomingMessage } from 'node:http';
 import type { DatabaseSync } from 'node:sqlite';
 import { transaction, type Vault } from './database.ts';
 import { DAY_MS, type Limits } from './limits.ts';
+import { logError } from './log.ts';
 import type { Presence } from './presence.ts';
 import { type Askers, HttpError, MAX_BLOCKS, ownerHash, type Profile, parseProfile } from './validate.ts';
 
@@ -15,7 +16,7 @@ const MAX_WAITING = 50;
 export const NEVER_PUBLISHED = 0;
 // What hidden is for a player who has turned sharing off: what they wrote is gone, and nobody gets to see that they are there. Their
 // friends, requests and blocks stay. 0 is a profile for everyone, 1 one for friends only.
-const NOT_SHARED = 2;
+export const NOT_SHARED = 2;
 type Hidden = 0 | 1 | typeof NOT_SHARED;
 // What is stored for each. A request from anyone else is kept as well and shows if that changes, as one from a blocked player does: its
 // sender must not notice.
@@ -91,7 +92,7 @@ export function createProfiles({
     try {
       return vault.open(sealed, place);
     } catch (error) {
-      if (!damaged.has(place)) console.error(`left out something stored that is damaged: ${(error as Error).message}`);
+      if (!damaged.has(place)) logError(`left out something stored that is damaged: ${(error as Error).message}`);
       damaged.add(place);
       return null;
     }
