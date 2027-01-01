@@ -43,6 +43,7 @@ Buttons, switches and titles stay short.
 | "See who the players around you are, and show them who you are." | "A profile that feels like you, and a bubble over your character's head." | Says what you get, not a slogan |
 | "You already have 5 presets, which is the limit, so you'll need to delete one before you can save another." | "You already have 5 presets, and that's the limit. Delete one to save another." | One thought each |
 | "You're still editing your own Adventurer Plate, so finish that first and try again." | "Finish editing your own Adventurer Plate first, then try again." | Says what to do |
+| "No harassment, hate, impersonation, stalking, …" | "Don't harass, stalk or impersonate anyone, and don't post hate, …" | Talks to the player, not a list of nouns |
 | "Not connected. You said no on Discord." | "You declined on Discord's page, so Discord isn't connected." | Whole sentence, not notes |
 | No title above the themes made from your pictures | "From your pictures" | Without it, nobody knew what they were |
 

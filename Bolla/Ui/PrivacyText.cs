@@ -11,7 +11,7 @@ internal static class PrivacyText
         ("Who sees your profile",
             "Players nearby who use Bolla can open your profile and see that you're online. Your friends can open it from anywhere, and they also see your job and online status. You can set your whole profile or parts of it to \"Friends only\"."),
         ("Rules",
-            "No harassment, hate, impersonation, stalking, illegal content or other people's private info. If you do any of this, we can delete your profile and ban your character."),
+            "Don't harass, stalk or impersonate anyone, and don't post hate, illegal content or other people's private info. If you do any of this, we can delete your profile and ban your character."),
         ("No warranty",
             "Bolla is a free hobby project, made with care. It can still have bugs, go offline or lose your friend list, so you use it at your own risk."),
     ];
