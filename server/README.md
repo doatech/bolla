@@ -368,7 +368,7 @@ A restart clears presence; clients reappear on their next heartbeat (about 10 s)
 
 **Tell the owner before releasing a change after which the previous version can't read the database**, also when `SCHEMA_VERSION` stays the same. Such an update is not held back, and going back to the version before does not work, so it needs a backup first.
 
-**`https://bolla.dev` is the only address.** The first one, `bolla.frieren.pro`, only forwards to it. It stays in `Bolla/Core/BollaServer.cs` all the same: the players' keys are made with it, and without it everybody would be locked out of their profile.
+**`https://bolla.dev` is the only address.** The first one, `bolla.frieren.pro`, no longer exists. It stays in `Bolla/Core/BollaServer.cs` all the same: the players' keys are made with it, and without it everybody would be locked out of their profile.
 
 **Message to everyone.** A short text that every connected player sees as a banner at the bottom of the Bolla window, until they close it. It is in `message.ts`, which also says what each field is for: `type` (`info`, `warning` or `problem`), `title`, `body` and `expires`. A change to it is live within about 5 minutes of the merge, without a release. So change only the message itself there; anything else in the file has to wait for a release. It shows again for whoever closed the one before. Players who aren't connected don't get it.
 

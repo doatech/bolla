@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace Bolla.Core;
 
-// Our own server. It has two names for the same machine and database: it moved from the old one, which older versions still use.
+// Our own server. It moved here from an older address, which no longer exists and is only kept for the tokens (see TokenOrigin).
 internal static class BollaServer
 {
     public const string Url = "https://bolla.dev";
