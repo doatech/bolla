@@ -77,7 +77,7 @@ internal static class PrivacyText
             "To show you who around you has a profile, and to show them yours, Bolla has to ask our server about those players. So it makes a hash like that for each player loaded around you too, and sends the first four letters or digits of it. "
             + "It does this about every 10 seconds, and sooner when someone new loads in or your online status changes, but only while bubbles can be shown or yours can be seen. It also does it when you send a friend request.",
             "Those four are enough to find the profiles, but they don't say who it is. About 1 in 65,000 characters has the same four, and that's hundreds in the whole game.",
-            "Our server answers with those who share and also have you around them. Bolla then downloads their profiles.",
+            "Our server answers with those of them who share and also have you around them. Bolla then downloads their profiles.",
             "We can compare the four with the profiles on our server and with everyone else who is connected. That way, we can work out which Bolla users are in the same place as you, including those who don't share.",
             "Our server never writes the four down. If you share, it keeps them in memory for up to 40 seconds. If you don't, it doesn't keep them at all.",
         ]),
@@ -170,7 +170,7 @@ internal static class PrivacyText
             "You stay connected until you disconnect, with all your characters. For that, Bolla keeps your Discord name and a key to ask Discord again, only on this PC and encrypted for your Windows user, so that a copy is of no use on another PC. "
             + "Other programs that you run could still read it. On Linux and Mac, the encryption hardly protects it.",
             "Bolla asks Discord again when you click \"Connect Discord\" or one of the \"Update\" buttons, and when it registers a character.",
-            "\"Disconnect\" ends Bolla's access to your Discord account and deletes what Bolla kept about it on this PC. Characters you share stay shared. \"Delete\" in the danger zone deletes the code. If Discord can't be reached when you disconnect, Bolla tells you, and you can remove it on Discord under Authorized Apps.",
+            "\"Disconnect\" ends Bolla's access to your Discord account and deletes the name and key that Bolla kept for it on this PC. Characters you share stay shared. \"Delete\" in the danger zone deletes the code. If Discord can't be reached when you disconnect, Bolla tells you, and you can remove it on Discord under Authorized Apps.",
             "Name, picture and banner become part of your profile only when you save it.",
         ]),
         ("Pictures",
