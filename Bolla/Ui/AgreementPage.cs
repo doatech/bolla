@@ -45,7 +45,7 @@ internal sealed class AgreementPage(Configuration config, DiscordButton connect,
     private float DrawHeading(in Canvas c, string text)
     {
         c.Text(Fonts.Heading, Pad, 74f, 28f, c.P.Text, text);
-        c.Text(Fonts.Small, Pad, 104f, 20f, c.P.Quiet, $"Unique profile for: {ScreenshotMode.Name(config.MyName, "this character")}");
+        c.Text(Fonts.Small, Pad, 104f, 20f, c.P.Quiet, $"A profile just for {ScreenshotMode.Name(config.MyName, "this character")}");
         return 136f;
     }
 

@@ -371,7 +371,7 @@ internal sealed class SettingsPane(Configuration config, RelayClient relay, Play
     {
         if (players.Length == 0)
         {
-            Paragraph(c, ref y, w, "Nobody hidden or blocked yet", c.P.Quiet);
+            Paragraph(c, ref y, w, "You haven't hidden or blocked anyone", c.P.Quiet);
             return;
         }
         Canvas card = default;
@@ -414,7 +414,7 @@ internal sealed class SettingsPane(Configuration config, RelayClient relay, Play
         card = cards.Open(c, y);
         if (cards.Link(card, "##invite", ref y, new(Icons.DiscordFill, Hue.Discord), "Join Bolla's Discord server", "", Icons.Outside)) Util.OpenLink(DiscordInvite);
         if (cards.Button(card, "##contact", ref y, new(Icons.TalkFill, Hue.Blue), "Contact us about a profile",
-            $"If someone's profile breaks the rules, send us the character's name and home world. A private message to a moderator on our Discord server is the fastest way. You can also email {ContactEmail}.", "Copy email"))
+            $"If someone's profile breaks the rules, send us the character's name and home world. The fastest way is a private message to a moderator on our Discord server. You can also email {ContactEmail}.", "Copy email"))
         {
             ImGui.SetClipboardText(ContactEmail);
             PlayerActions.Notify("Copied.", NotificationType.Info);

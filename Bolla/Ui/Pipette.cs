@@ -41,7 +41,7 @@ internal sealed class Pipette
     public uint? Draw(in Canvas c, float x, float y, float size)
     {
         var picking = frame > 0;
-        var tip = picking ? "" : Desktop.Readable ? "Hold the mouse button and drag to pick a colour outside the game window too." : "Pick a colour from the screen";
+        var tip = picking ? "" : Desktop.Readable ? "To pick a colour outside the game window, hold the mouse button and drag." : "Pick a colour from the screen";
         c.IconButton("##pipette", x, y, size, Fonts.Icon19, Icons.Pipette, c.P.Quiet, tip, picking ? c.P.Selected : null);
         if (!picking)
         {

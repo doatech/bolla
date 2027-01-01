@@ -23,14 +23,14 @@ internal static class PrivacyText
     // Each on a line of its own, above the full text and on the start screen. Those who agreed before 0.2.60 were not told there about the players around them.
     public static readonly string[] InShort =
     [
-        "When you connect, our server needs your IP address to answer you, like any website does. It also uses it to stop abuse.",
-        "To show you the profiles of players nearby, Bolla sends our server one code for your character and one short code for each player nearby. We run the server, so we can find out your character's name and which Bolla users are around you from those codes.",
+        "When you connect, our server needs your IP address to answer you, like any website does. It also uses the address to stop abuse.",
+        "To show you the profiles of players nearby, Bolla sends our server one code for your character and one short code for each player nearby. We run the server, so from those codes we can find out your character's name and which Bolla users are around you.",
         "To show you pictures, Bolla loads them straight from Discord or Postimages, so those sites see your IP address.",
-        "When you share your profile, our server stores it with your Free Company so that others can see it. It also stores your friends and blocks, to keep them for next time. All of it stays there until you delete it, or until your character hasn't connected for 60 days.",
-        "To share a character, you have to connect Discord. That way, it stays yours, also on a new PC. Our server asks Discord which account it is and keeps only a code.",
+        "When you share your profile, our server stores it with your Free Company so that others can see it. It also stores your friends and blocks for next time. All of it stays there until you delete it, or until your character hasn't connected for 60 days.",
+        "To share a character, you have to connect Discord. That way it stays yours, even on a new PC. Our server asks Discord which account it is and keeps only a code.",
     ];
 
-    public const string Connect = "This lets you see the profiles of players nearby.";
+    public const string Connect = "See the profiles of players nearby.";
     public const string Share = "When you share your profile, players nearby and your friends can see it.";
     public const string NotShared = "Nobody can see your profile.";
     public const string NotSharedKept = "Nobody can see your profile. You keep your friends and blocks.";
@@ -39,15 +39,15 @@ internal static class PrivacyText
     public const string UntilContinue = "Others can still see your profile until you click \"Continue\".";
     public const string StillShown = "Others can still see your profile. Stay logged in until our server has taken it down.";
     public const string BubbleStatus = "When this is off, others only see your status after they open your bubble.";
-    public const string NeedsDiscord = "To share your profile, connect Discord first. You only do this once. On a new PC, connect the same Discord account to get your profile back.";
+    public const string NeedsDiscord = "To share your profile, connect Discord first. You only have to do this once. On a new PC, connect the same Discord account to get your profile back.";
     public const string OpenOther = "Bolla doesn't know where this link goes. Check the address before you open it.";
-    public const string Offline = "When this is on, you look offline to everyone in Bolla, even your friends. Your bubble is gone too.";
+    public const string Offline = "When this is on, you look offline to everyone in Bolla, even your friends. Your bubble is hidden too.";
 
     // While requests are only taken from players near this one: nobody counts as near then.
     public const string NoneOffline = "You won't get any friend requests while you appear offline.";
     public const string NoneNotShared = "You won't get any friend requests while your profile isn't shared.";
 
-    public const string StillOpen = "Your friends can still open your profile even while you're not connected.";
+    public const string StillOpen = "Your friends can still open your profile while Connect is off.";
     public const string SendClaim = "To get your character back, send us the claim code in a private message.";
 
     public const string WhoAsks = "Bolla can't check who's really behind a friend request.";
@@ -58,7 +58,7 @@ internal static class PrivacyText
 
     // Not why: the server only says that nothing is registered to this PC. Another PC may have the character now, with everything this one had,
     // or an earlier try got through and only its answer was lost.
-    public const string NothingToDelete = "There's nothing left of that character on our server that this PC can delete. If you've used Bolla with that character on another PC since, the data might still be there. Then you need to delete it from that other PC.";
+    public const string NothingToDelete = "There's nothing left of that character on our server that this PC can delete. If you've used Bolla with that character on another PC since, the data might still be there. In that case, delete it from that PC.";
 
     public static string DeleteData(string character) =>
         $"Delete everything our server has saved for {character}? You'll lose your friends and blocks. Your profile stays on this PC.";
@@ -69,21 +69,21 @@ internal static class PrivacyText
         [
             "To show you players who also have you around them, our server has to know which character you are. It also needs that to know which profile, friends and blocks are yours. So when you connect, Bolla sends it a hash: a code made from your character's name and home world.",
             "The hash is no secret. We run the server, so we can work out your character's name and home world from it. We can also see it together with your IP address.",
-            "To answer, our server needs your IP address, as any website does. It also uses it to stop abuse.",
-            "Bolla doesn't need the world and zone you're in, or your position there. They are not sent.",
+            "To answer you, our server needs your IP address, like any website does. It also uses the address to stop abuse.",
+            "Bolla doesn't need to know the world and zone you're in, or your position there. It doesn't send them.",
         ]),
         ("Players around you",
         [
             "To show you who around you has a profile, and to show them yours, Bolla has to ask our server about those players. So it makes a hash like that for each player loaded around you too, and sends the first four letters or digits of it. "
             + "It does this about every 10 seconds, and sooner when someone new loads in or your online status changes, but only while bubbles can be shown or yours can be seen. It also does it when you send a friend request.",
-            "Four are enough to find the profiles, and they don't say who it is. About 1 in 65,000 characters has the same four, which is hundreds in the whole game.",
-            "Our server answers with those of them who share and have you around them too. Bolla then downloads their profiles.",
+            "Those four are enough to find the profiles, but they don't say who it is. About 1 in 65,000 characters has the same four, and that's hundreds in the whole game.",
+            "Our server answers with those who share and also have you around them. Bolla then downloads their profiles.",
             "We can compare the four with the profiles on our server and with everyone else who is connected. That way, we can work out which Bolla users are in the same place as you, including those who don't share.",
             "Our server never writes the four down. If you share, it keeps them in memory for up to 40 seconds. If you don't, it doesn't keep them at all.",
         ]),
         ("When you share your profile",
         [
-            "To keep your character yours, also on a new PC, Bolla registers it with your Discord account first. What happens then is under \"Connect Discord\".",
+            "To keep your character yours, even on a new PC, Bolla registers it with your Discord account first. What happens then is under \"Connect Discord\".",
             "To show your profile to others, Bolla sends our server what you wrote. It also sends the name and crest of your Free Company, unless you turn that off.",
             "So that only you can change it, Bolla also sends a key that proves the profile is yours. "
             + "This key is made for this one server and this one character, from a secret that never leaves your PC.",
@@ -95,16 +95,16 @@ internal static class PrivacyText
             "Nobody can open your profile any more, not even friends, and nobody sees that you're online. Our server deletes what you wrote, the links to your pictures and your Free Company. All of that stays saved on this PC and is sent again when you share again. If you use Bolla on several PCs, turn sharing off on the one you last played this character on.",
             "You don't lose your friends, because our server keeps them. It also keeps your requests and blocks, who can send you requests, the code from \"Connect Discord\" and the key that proves the profile is yours. Friends still have you in their list, as offline, and are told that you don't share. "
             + "You still see your friends and can add or block players.",
-            "If our server can't be reached at that moment, this happens later, also while another of your characters is connected. Until then, your profile stays visible.",
+            "If our server can't be reached at that moment, this happens later, even if another of your characters is connected by then. Until then, your profile stays visible.",
             "To have all of it deleted, use \"Delete\" in the danger zone.",
         ]),
         ("Who can see you",
         [
-            "Our server shows your profile, and that you're online, only to your friends and to players near you. Those are players you have around you, and who have you around them. Our server never says where you are, and gives nobody a list of who shares.",
+            "Our server shows your profile, and that you're online, only to your friends and to players near you. Near you means that you have them around you, and that they have you around them. Our server never says where you are, and gives nobody a list of who shares.",
             "Someone with a changed copy of Bolla who knows who is around you could pretend to be near you, and see what players near you see.",
             "Anyone else who asks about you gets the same answer as for a character without a profile. Only someone who pretends to be your character learns that it is taken.",
             "To stop anyone from trying out many names that way, our server remembers which characters each IP address connected with that had no profile yet, or someone else's. It keeps this in memory, for up to a day.",
-            "A player you blocked can't see you with the character you blocked. They still can with another character, or with a changed copy of Bolla. A profile for friends only closes that gap.",
+            "A player you blocked can't see you with the character you blocked. They still can with another character, or with a changed copy of Bolla. Setting your whole profile to \"Friends only\" closes that gap.",
         ]),
         ("Friends only",
         [
@@ -129,18 +129,18 @@ internal static class PrivacyText
         ]),
         ("While you're online",
         [
-            "To show you news right away, Bolla keeps a line to our server open while you're connected and share. Over it, our server only says that there is something new, never what. Bolla then asks, as it does every 10 seconds.",
+            "To show you news right away, Bolla keeps a line to our server open while you're connected and sharing. Over it, our server only says that there's something new, never what. Bolla then asks for it, as it does every 10 seconds anyway.",
             "Our server only says so about something you get to see anyway. When it's about you, only those who see you, or who you send a friend request to, get that signal.",
             "To know where to send that signal, and to stop abuse, our server keeps in memory which character the line belongs to and your IP address. It does that for as long as the line is open.",
         ]),
         ("What stays on this PC",
         [
-            "Your notes, your Circles with who is in them, who you hid, and the looks you saved as presets.",
+            "Your notes, your Circles and who is in them, who you hid, and the looks you saved as presets stay on this PC.",
             "Bolla also keeps here who your friends are, to take them out of your Circles when a friend connection ends.",
         ]),
         ("All your characters",
         [
-            "Each character has its own profile, friends, Circles, and switches for connecting and sharing. Nothing is sent for a character before you have agreed with it. The other settings, your notes and who you hid are the same for all of them.",
+            "Each character has its own profile, friends, Circles, and switches for connecting and sharing. Nothing is sent for a character until you've agreed with that character. The other settings, your notes and who you hid are the same for all of them.",
             "Other players aren't told which characters are yours. But if two of them have the same texts, pictures or links, that gives it away. We also see the same IP address, and the same Discord account when they are registered.",
         ]),
         ("Turning Connect off, and deleting",
@@ -148,15 +148,15 @@ internal static class PrivacyText
             "If you turn Connect off while you share, you just stop being shown as online. Your profile stays on our server, and your friends can still open it. What you change in the meantime is sent when you connect again.",
             "\"Delete\" in the danger zone deletes everything our server stores for this character: its profile, friends, the requests you sent, blocks and the code from \"Connect Discord\". It also turns sharing off and empties My Circles. "
             + "If you use Bolla on several PCs, click \"Delete\" on the one you last played this character on.",
-            "If our server can't be reached at that moment, this happens later, also while another of your characters is connected.",
+            "If our server can't be reached at that moment, this happens later, even if another of your characters is connected by then.",
             "A request or block that another player made for you stays with them.",
             "What was deleted can stay in encrypted backups of our server for up to a few weeks.",
-            "If this character doesn't connect for 60 days, all of that is deleted too, also while you don't share. When you come back and share, Bolla publishes your profile again and blocks the same players again, if Discord is still connected. You have to add your friends again.",
+            "If this character doesn't connect for 60 days, all of that is deleted too, even if you don't share. When you come back and share, Bolla publishes your profile again and blocks the same players again, if Discord is still connected. You have to add your friends again.",
         ]),
         ("Connections",
         [
             "Nobody checks that an account or a page belongs to the player who shows it. Under \"Other\", players can enter any https address.",
-            "Bolla shows you the whole address and asks before it opens. Nothing is loaded before that. A site you open in your browser sees your IP address, as always.",
+            "Bolla shows you the whole address and asks before it opens. Nothing is loaded before that. A site you open in your browser sees your IP address, like any site you visit.",
         ]),
         ("Connect Discord",
         [
@@ -170,12 +170,12 @@ internal static class PrivacyText
             "You stay connected until you disconnect, with all your characters. For that, Bolla keeps your Discord name and a key to ask Discord again, only on this PC and encrypted for your Windows user, so that a copy is of no use on another PC. "
             + "Other programs that you run could still read it. On Linux and Mac, the encryption hardly protects it.",
             "Bolla asks Discord again when you click \"Connect Discord\" or one of the \"Update\" buttons, and when it registers a character.",
-            "\"Disconnect\" ends Bolla's access at Discord and deletes what it kept on this PC. Characters you share stay shared. \"Delete\" in the danger zone deletes the code. If Discord can't be reached when you disconnect, Bolla tells you, and you can remove it on Discord under Authorized Apps.",
+            "\"Disconnect\" ends Bolla's access to your Discord account and deletes what Bolla kept about it on this PC. Characters you share stay shared. \"Delete\" in the danger zone deletes the code. If Discord can't be reached when you disconnect, Bolla tells you, and you can remove it on Discord under Authorized Apps.",
             "Name, picture and banner become part of your profile only when you save it.",
         ]),
         ("Pictures",
         [
-            "To show pictures, Bolla loads them straight from Discord or Postimages, which then see your IP address and which picture it is. We don't store them, and you can turn them off.",
+            "To show pictures, Bolla loads them straight from Discord or Postimages, which then see your IP address and which picture it is. We don't store the pictures, and you can turn them off.",
             "Pictures in the bubbles around you load by themselves. The others load when you open a preview or a profile.",
             "A link to a Discord picture contains its owner's Discord user ID.",
         ]),

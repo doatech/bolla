@@ -51,7 +51,7 @@ public static unsafe class GameActions
             return null;
         }
         if (gameFriend is null && !nearby && world != here)
-            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
+            return "You're too far away for this. Walk up to them, or if you're also friends in the game itself, open your in-game friend list once. Then try again.";
         Run(() =>
         {
             var proxy = InfoProxyPartyInvite.Instance();
@@ -75,7 +75,7 @@ public static unsafe class GameActions
             partyFailed = true;
             Plugin.Log.Error(e, "Could not read the party");
         }
-        return problem == InParty || !GameState.InDuty ? problem : "No invite during duty";
+        return problem == InParty || !GameState.InDuty ? problem : "You can't invite during a duty";
     }
 
     private const string InParty = "Already in your party";
@@ -180,7 +180,7 @@ public static unsafe class GameActions
             return null;
         }
         if (friendId == 0 && Nearby(name, world) is null)
-            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
+            return "You're too far away for this. Walk up to them, or if you're also friends in the game itself, open your in-game friend list once. Then try again.";
         Run(() =>
         {
             var agent = AgentCharaCard.Instance();

@@ -103,8 +103,8 @@ public sealed partial class RelayClient
             return e.StatusCode == HttpStatusCode.Conflict ? "Bolla isn't connected yet. Wait a moment and try again."
                 : e.OtherVersion ? e.Message
                 : !string.IsNullOrWhiteSpace(e.ServerError) ? e.ServerError
-                : e.StatusCode == HttpStatusCode.TooManyRequests ? "That was too often in a short time. Wait a minute and try again."
-                : $"The server refused this ({(int)e.StatusCode})";
+                : e.StatusCode == HttpStatusCode.TooManyRequests ? "That was a lot at once. Wait a minute and try again."
+                : $"Our server refused this ({(int)e.StatusCode})";
         }
         catch (Exception e)
         {
