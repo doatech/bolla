@@ -22,11 +22,16 @@ Read this before you change a screen or a text. The examples are real: what the 
 
 **A label has to work on its own.** An explanation stays only if someone could share something by accident, lose something or get stuck without it. The full privacy text is the exception: it stays complete.
 
-**An explanation that stays is written out.** Hints, errors, questions and notifications had been cut until they sounded like notes, and the owner picked the rewritten ones in a blind test. What sets them apart:
+**Talk to the player, the way a friend would who made this for fun and shows it to them.** The owner picked this text, and everything should sound like it:
 
-- Whole sentences that flow into each other, with "so", "but" and "because", instead of one short statement after the other.
-- They talk to the player as "you" and use everyday words, with contractions: "You'll lose your friends and blocks".
-- They give a reason or the next step where that helps, and are no longer than needed.
+> Bolla is a small Dalamud plugin for Final Fantasy XIV. You make a profile that feels like you, and a personalised bubble sits over your character's head.
+
+- **It is about the player.** "You make a profile", not "players who share a profile have a bubble". What they get comes before how it works.
+- **Short, whole sentences with one thought each.** Not notes, and no long chain of "so", "because" and "which" either. Two that belong together can stay one.
+- **Calm and a bit warm by being simple,** not by being cute. No slogans, no hype. It stops when it has said it.
+- **The tone fits the moment,** as in [Apple's guidelines on writing](https://developer.apple.com/design/human-interface-guidelines/writing). Warm where someone meets Bolla or where something is still empty, plain for errors, deleting and data.
+- **An error says what to do,** and doesn't blame the player. Where something is empty, it says what to do next.
+- **"We" only where people do something,** such as reading a report or running the server. Otherwise it is "Bolla".
 
 Buttons, switches and titles stay short.
 
@@ -35,9 +40,11 @@ Buttons, switches and titles stay short.
 | "Click opens the page" | "Clickable" | The label is enough |
 | "Drag the picture to move it." | A move sign on the picture | The picture shows it |
 | "What you wrote stays on this PC" | "Your profile stays on this PC" | Say what it is, the way a person would |
-| "Links from Discord chats expire. Use Postimages." | "Picture links from Discord chats stop working after a while, so Bolla doesn't accept them. Upload the picture to Postimages instead and paste the 'Direct link' from there." | Says why, and what to do |
-| "Go near them." | "You're too far away for this, so walk up to them first. If you're also friends in the game itself, you can open your in-game friend list once and try again instead." | First what is wrong, then what helps |
-| "Not connected. You said no on Discord." | "You declined on Discord's page, so Discord isn't connected." | One sentence that flows |
+| "See who the players around you are, and show them who you are." | "A profile that feels like you, and a bubble over your character's head." | Says what you get, not a slogan |
+| "You already have 5 presets, which is the limit, so you'll need to delete one before you can save another." | "You already have 5 presets, and that's the limit. Delete one to save another." | One thought each |
+| "You're still editing your own Adventurer Plate, so finish that first and try again." | "Finish editing your own Adventurer Plate first, then try again." | Says what to do |
+| "No harassment, hate, impersonation, stalking, …" | "Don't harass, stalk or impersonate anyone, and don't post hate, …" | Talks to the player, not a list of nouns |
+| "Not connected. You said no on Discord." | "You declined on Discord's page, so Discord isn't connected." | Whole sentence, not notes |
 | No title above the themes made from your pictures | "From your pictures" | Without it, nobody knew what they were |
 
 - **One word for one thing.** "Status" is what a player writes, "online status" is AFK, busy and so on. "Share" is about what others see, "Show" about your own screen. Two friends have a "friend connection", not a "friendship".

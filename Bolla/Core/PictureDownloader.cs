@@ -112,11 +112,11 @@ public sealed class PictureDownloader : IDisposable
 
     private static void Check(byte[] bytes)
     {
-        if (PictureHeader.Read(bytes) is not var (width, height)) throw new InvalidDataException("Only PNG, JPEG and WebP pictures work, and they can't be animated.");
-        if (width is < 1 or > MaxSide || height is < 1 or > MaxSide) throw new InvalidDataException($"This picture is too large, so it needs to be at most {MaxSide} x {MaxSide} pixels.");
+        if (PictureHeader.Read(bytes) is not var (width, height)) throw new InvalidDataException("Use a PNG, JPEG or WebP picture. Animated ones don't work.");
+        if (width is < 1 or > MaxSide || height is < 1 or > MaxSide) throw new InvalidDataException($"This picture is too large. Use one that's {MaxSide} x {MaxSide} pixels or smaller.");
     }
 
-    private static InvalidDataException TooBig() => new("The picture file is too big, so it needs to be 5 MB at most.");
+    private static InvalidDataException TooBig() => new("This picture file is too big. Use one that's 5 MB or smaller.");
 
     public void Dispose() => http.Dispose();
 }

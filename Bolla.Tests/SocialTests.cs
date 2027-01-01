@@ -406,7 +406,7 @@ public class SocialTests
         t.Server.Refuse = _ => new HttpResponseMessage(HttpStatusCode.Forbidden) { Content = new StringContent($$"""{"error":"{{new string('x', 5000)}}"}""") };
         Assert.InRange((await t.Client.AddFriendAsync(Bob.Ident))!.Length, 100, 201);
         t.Server.Refuse = _ => throw new HttpRequestException("socket details");
-        Assert.Equal("Bolla can't connect to our server right now, so what you just tried might not have worked.", await t.Client.BlockAsync(Bob.Ident));
+        Assert.Equal("Bolla can't reach our server right now. What you just tried might not have worked.", await t.Client.BlockAsync(Bob.Ident));
         Assert.Empty(t.Client.Social.Blocked);
     }
 

@@ -275,7 +275,7 @@ public sealed class DiscordSignInTests : IDisposable
         Assert.True(await connection.DisconnectAsync());
         Assert.Equal((null, null), (connection.Name, discord.Valid));
         Assert.Empty(Left());
-        Assert.Contains("connect it again", (await Assert.ThrowsAsync<DiscordException>(connection.ReadAgainAsync)).Message);
+        Assert.Contains("Connect it again", (await Assert.ThrowsAsync<DiscordException>(connection.ReadAgainAsync)).Message);
 
         // Without Discord it is gone here all the same, and the player gets to know.
         await connection.ConnectAsync();
@@ -312,7 +312,7 @@ public sealed class DiscordSignInTests : IDisposable
         Assert.NotNull(await connection.ReadAgainAsync());
 
         discord.Valid = "removed by the player";
-        Assert.Contains("connect it again", (await Assert.ThrowsAsync<DiscordException>(connection.ReadAgainAsync)).Message);
+        Assert.Contains("Connect it again", (await Assert.ThrowsAsync<DiscordException>(connection.ReadAgainAsync)).Message);
         Assert.Null(connection.Name);
         Assert.Empty(Left());
         Assert.DoesNotContain(log, line => line.Contains(Refresh) || line.Contains(Token) || line.Contains("luna"));
@@ -346,7 +346,7 @@ public sealed class DiscordSignInTests : IDisposable
         }
 
         Assert.True(await two.DisconnectAsync());
-        Assert.Contains("connect it again", (await Assert.ThrowsAsync<DiscordException>(one.ReadAgainAsync)).Message);
+        Assert.Contains("Connect it again", (await Assert.ThrowsAsync<DiscordException>(one.ReadAgainAsync)).Message);
         Assert.Null(one.Name);
         // Nothing to end any more.
         Assert.True(await one.DisconnectAsync());

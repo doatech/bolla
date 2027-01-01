@@ -33,7 +33,7 @@ public sealed partial class DiscordSignIn(Func<HttpMessageHandler> newHandler, A
     // Of the Discord application "Bolla". No secret: every player sees it in the address of the page they approve on.
     private const string ClientId = "1586015724369871130";
     private const int MaxRequestLine = 4096, MaxConnections = 16, MaxReplyBytes = 64 * 1024;
-    private const string Unreachable = "Bolla can't reach Discord right now, so try again later.", Refused = "Discord turned that down, so try again.";
+    private const string Unreachable = "Bolla can't reach Discord right now. Try again later.", Refused = "Discord turned that down. Try again.";
 
     [GeneratedRegex(@"\A[0-9]{15,20}\z")] private static partial Regex Id();
 
@@ -138,7 +138,7 @@ public sealed partial class DiscordSignIn(Func<HttpMessageHandler> newHandler, A
                 listener.Dispose();
             }
         }
-        throw new DiscordException("Another program is getting in the way of connecting to Discord, so restart your PC and try again.");
+        throw new DiscordException("Another program is getting in the way of connecting to Discord. Restart your PC and try again.");
     }
 
     // Null when Discord sent the player back without one, because they said no.
@@ -216,7 +216,7 @@ public sealed partial class DiscordSignIn(Func<HttpMessageHandler> newHandler, A
             var query = await ReadLineAsync(stream, limit.Token) is { } line ? Query(line) : null;
             var isOurs = query?.GetValueOrDefault("state") == state;
             var body = Encoding.UTF8.GetBytes($"<!doctype html><meta charset=utf-8><title>Bolla</title><body style=\"font:18px sans-serif;margin:4em;text-align:center\">{(isOurs
-                ? "Go back to the game to see if it worked. You can close this tab now." : "Nothing to see here.")}");
+                ? "Go back to the game to see if it worked. You can close this tab." : "Nothing to see here.")}");
             var head = $"HTTP/1.1 {(isOurs ? "200 OK" : "404 Not Found")}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {body.Length}\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nConnection: close\r\n\r\n";
             try
             {

@@ -89,7 +89,7 @@ public sealed partial class RelayClient
         if (other == me.Ident) return "This is your own character";
         // Loaded: the server has answered as one that knows friends, and knows us.
         if (socialState is not { Snapshot.Loaded: true } state || state.Server != server || state.Ident != me.Ident)
-            return "Bolla isn't connected yet, so wait a moment and try again.";
+            return "Bolla isn't connected yet. Wait a moment and try again.";
 
         try
         {
@@ -100,16 +100,16 @@ public sealed partial class RelayClient
         }
         catch (RelayException e)
         {
-            return e.StatusCode == HttpStatusCode.Conflict ? "Bolla isn't connected yet, so wait a moment and try again."
+            return e.StatusCode == HttpStatusCode.Conflict ? "Bolla isn't connected yet. Wait a moment and try again."
                 : e.OtherVersion ? e.Message
                 : !string.IsNullOrWhiteSpace(e.ServerError) ? e.ServerError
-                : e.StatusCode == HttpStatusCode.TooManyRequests ? "You've done this too often in a short time, so wait a minute and try again."
-                : $"The server refused this ({(int)e.StatusCode})";
+                : e.StatusCode == HttpStatusCode.TooManyRequests ? "That was a lot at once. Wait a minute and try again."
+                : $"Our server refused this ({(int)e.StatusCode})";
         }
         catch (Exception e)
         {
             if (!IsExpected(e)) log($"A friend action failed: {e}");
-            return "Bolla can't connect to our server right now, so what you just tried might not have worked.";
+            return "Bolla can't reach our server right now. What you just tried might not have worked.";
         }
         finally
         {

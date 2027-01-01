@@ -4,7 +4,7 @@ type: Feature
 body:
   - type: markdown
     attributes:
-      value: Anyone can read what you write here. Let us know what you're hoping to do and why, instead of only describing how to build it.
+      value: Everyone can read what you write here. Tell us what you want to do and why, not only how to build it.
   - type: textarea
     id: idea
     attributes:

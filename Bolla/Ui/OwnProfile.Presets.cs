@@ -72,7 +72,7 @@ internal sealed partial class OwnProfile
         const string label = "New";
         c.Text(Fonts.Small, x + (w - c.Width(Fonts.Small, label)) / 2f, y + TileHeight + 3f, 18f, c.P.Body, label);
         if (full) Bubble.Fade(c.Dl, start, 0.4f);
-        if (hovered) c.Tip(full ? "You already have 5 presets, which is the limit, so you'll need to delete one before you can save another." : "Save this look as a preset");
+        if (hovered) c.Tip(full ? "You already have 5 presets, and that's the limit. Delete one to save another." : "Save this look as a preset");
         if (!clicked) return;
         presets = [.. presets, new Preset(Preset.FreeName(presets), Look.Of(draft))];
         (loaded, focusPreset, touched) = (presets.Length - 1, true, true);

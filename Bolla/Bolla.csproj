@@ -1,11 +1,11 @@
 <Project Sdk="Dalamud.NET.Sdk/15.0.0">
   <PropertyGroup>
-    <Version>0.2.114.0</Version>
+    <Version>0.2.115.0</Version>
     <Author>doatech</Author>
     <Name>Bolla</Name>
     <!-- The installer shows this in its list, and the description once the plugin is clicked. -->
-    <Punchline>See who the players around you are, and show them who you are.</Punchline>
-    <Description>Players who share a Bolla profile have a bubble above their head, and clicking it opens their profile. You can make your own profile too, and pick which parts everyone sees and which only your friends see. No data is sent before you connect.</Description>
+    <Punchline>A profile that feels like you, and a bubble over your character's head.</Punchline>
+    <Description>You make a profile that feels like you, with your own pictures, colours and texts. A personalised bubble sits over your character's head. Once you share your profile, players nearby who also use Bolla can click the bubble to open it, and your friends can open it from anywhere. You decide what everyone sees and what only your friends see. Bolla doesn't send any data until you connect.</Description>
     <RepoUrl>https://github.com/doatech/bolla</RepoUrl>
     <!-- What the installer shows. The server has it from dist/. -->
     <IconUrl>https://bolla.dev/plugin/icon.png</IconUrl>

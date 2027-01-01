@@ -865,7 +865,7 @@ public class RelayClientTests
     {
         using var client = new RelayClient(new FakeServer(), () => null, _ => Settings(online: false), new ProfileCache(), _ => { }, (_, _, _) => { });
         await client.SyncOnceAsync(CancellationToken.None);
-        Assert.Contains("only connects while you're logged in, and it won't connect in PvP", client.Connection.Detail);
+        Assert.Contains("only connects while you're logged in, and not in PvP", client.Connection.Detail);
     }
 
     [Fact]

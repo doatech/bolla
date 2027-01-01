@@ -61,7 +61,7 @@ internal sealed unsafe class PlayerMenu : IDisposable
         var (label, done) = relation switch
         {
             Relation.Asked => ("Cancel Bolla Friend Request", ""),
-            Relation.AsksUs => ("Accept Bolla Friend Request", $"You and {shown} are friends."),
+            Relation.AsksUs => ("Accept Bolla Friend Request", $"You and {shown} are friends now."),
             _ => ("Send Bolla Friend Request", "Friend request sent."),
         };
         args.AddMenuItem(new MenuItem

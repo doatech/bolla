@@ -17,7 +17,7 @@ internal sealed class AgreementPage(Configuration config, DiscordButton connect,
 
     private readonly WrappedText first = new(), second = new(), third = new();
     private readonly (string Title, WrappedText Text)[] sections =
-        [.. PrivacyText.Terms.Prepend((PrivacyText.Needs, string.Join("\n", PrivacyText.InShort) + "\nFull text in Settings.")).Select(section => (section.Item1, new WrappedText { Text = section.Item2 }))];
+        [.. PrivacyText.Terms.Prepend((PrivacyText.Needs, string.Join("\n", PrivacyText.InShort) + "\nYou can read the full text in Settings.")).Select(section => (section.Item1, new WrappedText { Text = section.Item2 }))];
     private readonly DeleteBox delete = new(config, changed);
     private OwnCharacter? choosing, reading;
     private float wait;
@@ -45,7 +45,7 @@ internal sealed class AgreementPage(Configuration config, DiscordButton connect,
     private float DrawHeading(in Canvas c, string text)
     {
         c.Text(Fonts.Heading, Pad, 74f, 28f, c.P.Text, text);
-        c.Text(Fonts.Small, Pad, 104f, 20f, c.P.Quiet, $"Unique profile for: {ScreenshotMode.Name(config.MyName, "this character")}");
+        c.Text(Fonts.Small, Pad, 104f, 20f, c.P.Quiet, $"A profile just for {ScreenshotMode.Name(config.MyName, "this character")}");
         return 136f;
     }
 
