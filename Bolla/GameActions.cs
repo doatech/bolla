@@ -51,7 +51,7 @@ public static unsafe class GameActions
             return null;
         }
         if (gameFriend is null && !nearby && world != here)
-            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once instead.";
+            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
         Run(() =>
         {
             var proxy = InfoProxyPartyInvite.Instance();
@@ -180,7 +180,7 @@ public static unsafe class GameActions
             return null;
         }
         if (friendId == 0 && Nearby(name, world) is null)
-            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once instead.";
+            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
         Run(() =>
         {
             var agent = AgentCharaCard.Instance();

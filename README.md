@@ -1,6 +1,6 @@
 # Bolla
 
-Bolla is a small Dalamud plugin for Final Fantasy XIV. You make a profile that feels like you, with your own pictures, colours and texts, and a personalised bubble sits over your character's head. Players nearby who also use Bolla can click it to open your profile, and your friends can open it from anywhere.
+Bolla is a small Dalamud plugin for Final Fantasy XIV. You make a profile that feels like you, with your own pictures, colours and texts, and a personalised bubble sits over your character's head. Once you share your profile, players nearby who also use Bolla can click the bubble to open it, and your friends can open it from anywhere.
 
 Bolla is free, and we make it in our free time. It's still in beta, so things can change or break.
 

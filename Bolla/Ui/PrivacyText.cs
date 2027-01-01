@@ -100,7 +100,7 @@ internal static class PrivacyText
         ]),
         ("Who can see you",
         [
-            "Only your friends and players near you can see your profile, and that you're online. Players near you are those you have around you, and who have you around them. Our server never says where you are, and gives nobody a list of who shares.",
+            "Our server shows your profile, and that you're online, only to your friends and to players near you. Those are players you have around you, and who have you around them. Our server never says where you are, and gives nobody a list of who shares.",
             "Someone with a changed copy of Bolla who knows who is around you could pretend to be near you, and see what players near you see.",
             "Anyone else who asks about you gets the same answer as for a character without a profile. Only someone who pretends to be your character learns that it is taken.",
             "To stop anyone from trying out many names that way, our server remembers which characters each IP address connected with that had no profile yet, or someone else's. It keeps this in memory, for up to a day.",
@@ -146,8 +146,8 @@ internal static class PrivacyText
         ("Turning Connect off, and deleting",
         [
             "If you turn Connect off while you share, you just stop being shown as online. Your profile stays on our server, and your friends can still open it. What you change in the meantime is sent when you connect again.",
-            "\"Delete\" in the danger zone deletes everything our server stores about this character: its profile, friends, the requests you sent, blocks and the code from \"Connect Discord\". It also turns sharing off and empties My Circles. "
-            + "If you use Bolla on several PCs, delete it on the one you last played this character on.",
+            "\"Delete\" in the danger zone deletes everything our server stores for this character: its profile, friends, the requests you sent, blocks and the code from \"Connect Discord\". It also turns sharing off and empties My Circles. "
+            + "If you use Bolla on several PCs, click \"Delete\" on the one you last played this character on.",
             "If our server can't be reached at that moment, this happens later, also while another of your characters is connected.",
             "A request or block that another player made for you stays with them.",
             "What was deleted can stay in encrypted backups of our server for up to a few weeks.",
