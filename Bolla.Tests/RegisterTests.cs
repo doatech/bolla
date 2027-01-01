@@ -117,7 +117,7 @@ public sealed class RegisterTests : IDisposable
         account = () => null;
         await Poll();
         Assert.True(client.Connection is { State: LinkState.Connected, Refused: true, NeedsDiscord: true, Taken: false });
-        Assert.Equal("You need to connect Discord before you can share your profile.", client.Connection.Detail);
+        Assert.Equal("Connect Discord to share your profile.", client.Connection.Detail);
         Assert.Empty(published);
         Assert.Equal("POST presence", await Poll());
 

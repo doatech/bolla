@@ -190,7 +190,7 @@ public sealed class Plugin : IDalamudPlugin
         _ = Framework.RunOnFrameworkThread(() =>
         {
             if (disposed || Config.SetStored(ident, published)) return;
-            if (wasDeleted) PlayerActions.Notify("That character's profile, friends and blocks are gone from our server now.", NotificationType.Success);
+            if (wasDeleted) PlayerActions.Notify("That character's profile, friends and blocks are gone from our server.", NotificationType.Success);
             else PlayerActions.Notify(PrivacyText.NothingToDelete, NotificationType.Warning);
         });
     }

@@ -51,7 +51,7 @@ public static unsafe class GameActions
             return null;
         }
         if (gameFriend is null && !nearby && world != here)
-            return "You're too far away for this, so walk up to them first. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
+            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once instead.";
         Run(() =>
         {
             var proxy = InfoProxyPartyInvite.Instance();
@@ -130,8 +130,8 @@ public static unsafe class GameActions
             return null;
         }
         if (GameFriend(name, world) is not { } friend)
-            return "This only works for people you're friends with in the game itself. If you are, open your in-game friend list once and try again.";
-        if (Plugin.PlayerState.CurrentWorld.RowId != world) return $"You need to travel to {worldName} first to visit their house.";
+            return "You can only visit people you're friends with in the game itself. If you are, open your in-game friend list once and try again.";
+        if (Plugin.PlayerState.CurrentWorld.RowId != world) return $"Travel to {worldName} first to visit their house.";
         Run(() =>
         {
             var agent = AgentFriendlist.Instance();
@@ -165,7 +165,7 @@ public static unsafe class GameActions
         if (Target(name, world, out _) is { } problem) return problem;
         if (Plugin.ClientState.IsPvP) return NotReady;
         // What the player changed would be lost, no matter whose plate this is about.
-        if (IsEditingPlate(IsMe(name, world))) return "You're still editing your own Adventurer Plate, so finish that first and try again.";
+        if (IsEditingPlate(IsMe(name, world))) return "Finish editing your own Adventurer Plate first, then try again.";
         var friendId = GameFriend(name, world)?.ContentId ?? 0;
         // One that is open can be closed from anywhere.
         if (IsPlateOpen(name, world, friendId))
@@ -180,7 +180,7 @@ public static unsafe class GameActions
             return null;
         }
         if (friendId == 0 && Nearby(name, world) is null)
-            return "You're too far away for this, so walk up to them first. If you're also friends in the game itself, you can open your in-game friend list once and try again instead.";
+            return "You're too far away for this. Walk up to them and try again. If you're also friends in the game itself, you can open your in-game friend list once instead.";
         Run(() =>
         {
             var agent = AgentCharaCard.Instance();

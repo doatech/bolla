@@ -4,7 +4,7 @@ type: Bug
 body:
   - type: markdown
     attributes:
-      value: Anyone can read what you write here, both now and later, so don't include character names in your text or in screenshots.
+      value: Everyone can read what you write here, now and later. Leave character names out of your text and your screenshots.
   - type: textarea
     id: what
     attributes:

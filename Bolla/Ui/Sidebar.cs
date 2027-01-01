@@ -254,7 +254,7 @@ internal sealed class Sidebar(Configuration config, RelayClient relay, Action<Pr
         }
         if (friends.Length == 0)
         {
-            DrawHint(c, y, "Your friend list is empty\n\nRight-click another player to add them. If they don't use Bolla yet, they'll see your request when they install it and share a profile.");
+            DrawHint(c, y, "Your friend list is empty\n\nRight-click a player to add them. If they don't use Bolla yet, they'll see your request once they install it and share a profile.");
             return;
         }
 

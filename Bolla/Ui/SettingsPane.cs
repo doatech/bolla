@@ -414,7 +414,7 @@ internal sealed class SettingsPane(Configuration config, RelayClient relay, Play
         card = cards.Open(c, y);
         if (cards.Link(card, "##invite", ref y, new(Icons.DiscordFill, Hue.Discord), "Join Bolla's Discord server", "", Icons.Outside)) Util.OpenLink(DiscordInvite);
         if (cards.Button(card, "##contact", ref y, new(Icons.TalkFill, Hue.Blue), "Contact us about a profile",
-            $"If someone's profile breaks the rules, send us the character's name and home world. Messaging a moderator privately on our Discord server is fastest, or you can email {ContactEmail}.", "Copy email"))
+            $"If someone's profile breaks the rules, send us the character's name and home world. A private message to a moderator on our Discord server is the fastest way. You can also email {ContactEmail}.", "Copy email"))
         {
             ImGui.SetClipboardText(ContactEmail);
             PlayerActions.Notify("Copied.", NotificationType.Info);

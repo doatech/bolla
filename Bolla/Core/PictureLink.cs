@@ -39,10 +39,10 @@ public static partial class PictureLink
             if (IsCanonical(link)) return link;
         }
         problem = text.Contains("discordapp", StringComparison.OrdinalIgnoreCase) && text.Contains("/attachments/", StringComparison.OrdinalIgnoreCase)
-            ? "Picture links from Discord chats stop working after a while, so Bolla doesn't accept them. Upload the picture to Postimages instead and paste the \"Direct link\" from there."
+            ? "Picture links from Discord chats stop working after a while. Upload the picture to Postimages and paste the \"Direct link\" from there instead."
             : text.Contains("postimg.cc/", StringComparison.OrdinalIgnoreCase)
-                ? "Bolla can't use this Postimages link, because it needs the one called \"Direct link\"."
-                : "Bolla can't use this link for a picture, so use a link to a Discord avatar or banner, or the \"Direct link\" from Postimages.";
+                ? "Bolla can't use this Postimages link. Use the one called \"Direct link\"."
+                : "Bolla can't use this link for a picture. Use a link to a Discord avatar or banner, or the \"Direct link\" from Postimages.";
         return null;
     }
 

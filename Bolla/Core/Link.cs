@@ -99,15 +99,15 @@ public sealed record LinkSite(string Kind, string Name, string Example, string? 
     // Why these can't be used, null when they can.
     public string? Problem(string input, string name)
     {
-        if (TakesName && name.Trim().Length > Profile.MaxLinkName) return $"The name can have {Profile.MaxLinkName} letters.";
+        if (TakesName && name.Trim().Length > Profile.MaxLinkName) return $"Use at most {Profile.MaxLinkName} letters for the name.";
         if (Kind == Link.Other && Profile.Clean(name, Profile.MaxLinkName).Length == 0) return "Give it a name.";
         if (Parse(input) is not null) return null;
         return Kind switch
         {
             Link.Other when WebAddress.Parse(input, out var tooLong) is null && tooLong => "This link is too long for Bolla.",
-            Link.Other when input.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase) => "Bolla can't use this address, so enter a normal web address without a port or an IP address.",
+            Link.Other when input.Trim().StartsWith("https://", StringComparison.OrdinalIgnoreCase) => "Bolla can't use this address. Enter a normal web address without a port or an IP address.",
             Link.Other => "Enter a web address that starts with https://",
-            Link.Spotify => "This needs the link to your Spotify profile.",
+            Link.Spotify => "Paste the link to your Spotify profile.",
             _ => $"Enter your {Name} name or the link to your {Name} profile.",
         };
     }

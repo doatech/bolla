@@ -140,7 +140,7 @@ internal sealed partial class OwnProfile
         // Has its place from the start.
         var loads = !there && wrong is null && pictures.IsLoading(link, use, frame);
         if (wrong is not null) y = DrawProblem(c, x, y + 8f, w, wrong);
-        else if (link.Length > 0 && !(config.ShowPictures && config.Me.Online)) y = DrawNote(c, x, y + 8f, config.Me.Online ? "Pictures are turned off in your settings." : "The picture will show up once you're connected.");
+        else if (link.Length > 0 && !(config.ShowPictures && config.Me.Online)) y = DrawNote(c, x, y + 8f, config.Me.Online ? "Pictures are turned off in your settings." : "Your picture shows up once you're connected.");
         if (there || loads)
         {
             var start = c.BeginInactive(loads);

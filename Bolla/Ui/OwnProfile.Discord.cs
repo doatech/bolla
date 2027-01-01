@@ -85,7 +85,7 @@ internal sealed partial class OwnProfile
         {
             var error = done.Answer.Exception?.InnerException;
             if (error is not DiscordException) Plugin.Log.Error(error, "Could not ask Discord");
-            news = (error is DiscordException ? error.Message : "That didn't work, so try again.", true);
+            news = (error is DiscordException ? error.Message : "That didn't work. Try again.", true);
         }
         Plugin.Log.Information("Discord: {News}", news.Text);
         // A click into the game on the way back closes the box.
@@ -164,7 +164,7 @@ internal sealed partial class OwnProfile
     {
         y += 10f;
         discordNote.Text = card == Card.Link ? "" : HasOtherProfile
-            ? "Anyone who sees your Discord picture can use it to find your Discord account. If you use it on two characters, people can also tell that both belong to you."
+            ? "Anyone who sees your Discord picture can use it to find your Discord account. If you use it on two characters, people can also tell that both are yours."
             : "Anyone who sees your Discord picture can use it to find your Discord account.";
         var note = discordNote.Height(c, Fonts.Small, w, 18f);
         if (note > 0f) note += 8f;

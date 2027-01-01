@@ -60,7 +60,7 @@ public sealed class MainWindow : Window, IDisposable
         // On this PC it works at once. Discord may not hear of it, and then only the player can end it there.
         Action disconnect = () => discord.DisconnectAsync().ContinueWith(ended =>
         {
-            if (!disposed && !(ended.IsCompletedSuccessfully && ended.Result)) PlayerActions.Notify("Discord didn't confirm that you disconnected, so to be safe, remove Bolla under Authorized Apps on Discord too.", NotificationType.Warning);
+            if (!disposed && !(ended.IsCompletedSuccessfully && ended.Result)) PlayerActions.Notify("Discord didn't confirm that you disconnected. To be safe, remove Bolla on Discord too, under Authorized Apps.", NotificationType.Warning);
         }, TaskScheduler.Default);
         sidebar = new Sidebar(config, relay, Show, actions);
         profile = new OwnProfile(config, relay, pictures, session, new Circles(config, relay, Show, actions), actions, discord, disconnect);

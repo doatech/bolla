@@ -131,7 +131,7 @@ internal sealed class PlayerActions(Configuration config, RelayClient relay)
             question.Text = box switch
             {
                 Box.Unfriend => $"Remove {name} from your friends?",
-                Box.Block => relay.Social.RelationTo(person.Ident) == Relation.Friend ? $"Do you want to block {name}? This will also end your friend connection." : $"Block {name}?",
+                Box.Block => relay.Social.RelationTo(person.Ident) == Relation.Friend ? $"Block {name}? This also ends your friend connection." : $"Block {name}?",
                 _ => "",
             };
             ImGui.OpenPopup("##player");

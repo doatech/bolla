@@ -1,12 +1,14 @@
 # Bolla
 
-Bolla is a free Final Fantasy XIV plugin that runs in Dalamud. Once you set up a profile, other players around you who also use Bolla see a small bubble above your character and can click it to open your profile, while your friends can open it from anywhere. It's made in our free time and it's still in beta, so things can change or break.
+Bolla is a small Dalamud plugin for Final Fantasy XIV. You make a profile that feels like you, with your own pictures, colours and texts, and a personalised bubble sits over your character's head. Players nearby who also use Bolla can click it to open your profile, and your friends can open it from anywhere.
+
+Bolla is free, and we make it in our free time. It's still in beta, so things can change or break.
 
 ![Twelve of the moving backgrounds you can pick for your bubble](docs/pops.png)
 
 ## Install
 
-You need XIVLauncher with Dalamud to run Bolla. Because it isn't in Dalamud's default plugin list, you add our link once, and from then on it updates just like your other plugins.
+You need XIVLauncher with Dalamud. Bolla isn't in Dalamud's own plugin list, so you add our link once. After that, it updates like your other plugins.
 
 1. Type `/xlsettings` in the game, open "Experimental" and add this link under "Custom Plugin Repositories":
    `https://bolla.dev/plugin/repo.json`
@@ -15,15 +17,19 @@ You need XIVLauncher with Dalamud to run Bolla. Because it isn't in Dalamud's de
 
 ## What Bolla sends
 
-To show profiles on your screen, our server needs your IP address, a code for your character and a short code for each nearby player. If you want to share your own profile, you need to connect Discord. Bolla doesn't send anything until you agree in the plugin, and you do that separately for each character. Your world, zone and position are never sent, but because we run our server, we could figure out your character's name and which Bolla users are around you. All the code for Bolla and our server is right here, so anyone can check this.
+Bolla doesn't send anything until you agree in the plugin, and you do that separately for each character. To show you profiles, our server needs your IP address, a code for your character and a short code for each player nearby. To share your own profile, you connect Discord.
+
+Your world, zone and position are never sent. We run the server, so we could still work out your character's name and which Bolla users are around you. All the code for Bolla and our server is right here, so anyone can check this.
 
 The whole list is on the [privacy page](https://bolla.dev/privacy).
 
 ## Questions, bugs and ideas
 
-Anyone is welcome to report a bug or suggest an idea, either by opening an [issue](https://github.com/doatech/bolla/issues/new/choose) or by talking to us on the [Discord server](https://discord.gg/q3MrMVny9Q). Issues are public, so don't put other players' character names or profiles in them. If a profile breaks the rules, send a private message to a moderator on Discord or email bolla@sent.com instead. If you find a security problem, email bolla@sent.com rather than opening an issue.
+If you find a bug or have an idea, open an [issue](https://github.com/doatech/bolla/issues/new/choose) or talk to us on the [Discord server](https://discord.gg/q3MrMVny9Q). Issues are public, so leave other players' character names and profiles out of them.
 
-You can change Bolla for yourself under the licence, though we aren't taking code from other people right now, so only we can open pull requests here. Reporting a bug or suggesting an idea helps the most.
+If a profile breaks the rules, send a private message to a moderator on Discord or email bolla@sent.com. If you find a security problem, email bolla@sent.com and don't open an issue.
+
+You can change Bolla for yourself under the licence. We aren't taking code from other people right now, so only we can open pull requests here. Bug reports and ideas help us the most.
 
 ## The code
 

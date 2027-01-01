@@ -270,7 +270,7 @@ internal sealed class Circles(Configuration config, RelayClient relay, Action<Pr
             {
                 (deleting, asking) = (circle, true);
                 (anchorMin, anchorMax) = (ImGui.GetItemRectMin(), ImGui.GetItemRectMax());
-                question.Text = $"Do you want to delete the Circle \"{circle.Name}\"? The friends in it will stay your friends.";
+                question.Text = $"Delete the Circle \"{circle.Name}\"? The friends in it stay your friends.";
             }
         }
         if (c.IconButton("##open", w - 38f, y + 6f, 34f, Fonts.Icon17, circle.Open ? Icons.CaretUp : Icons.CaretDown, c.P.Quiet, circle.Open ? "Close" : "Open")) Toggle(circle);

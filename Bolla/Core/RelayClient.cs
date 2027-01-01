@@ -323,7 +323,7 @@ public sealed partial class RelayClient : IDisposable
             message = null;
             // Whoever stops sharing or deletes their data wants it gone, connected or not.
             if (server is not null && me is not null) await UnshareAsync(server, me, s, ct);
-            connection = Connection.Off(me is null ? "Bolla only connects while you're logged in, and it won't connect in PvP." : s.Online && problem is not null ? problem : "");
+            connection = Connection.Off(me is null ? "Bolla only connects while you're logged in, and not in PvP." : s.Online && problem is not null ? problem : "");
             return;
         }
         if (server != lastServer) failingSince = null;
@@ -455,8 +455,8 @@ public sealed partial class RelayClient : IDisposable
             refusal switch
             {
                 null => "",
-                { NeedsDiscord: true, Taken: false } => "You need to connect Discord before you can share your profile.",
-                { NeedsDiscord: true } => "Our server already has a profile for this character, so if it's yours, connect the Discord account you made it with.",
+                { NeedsDiscord: true, Taken: false } => "Connect Discord to share your profile.",
+                { NeedsDiscord: true } => "Our server already has a profile for this character. If it's yours, connect the Discord account you made it with.",
                 { Taken: true } when s.Share => "This character is linked to a different Discord account.",
                 { Taken: true } => "Our server already has a profile for this character. If it's yours, turn on sharing and connect the Discord account you made it with to get it back.",
                 _ => $"Your profile isn't shared: {refusal.Why}",

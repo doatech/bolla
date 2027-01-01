@@ -75,7 +75,7 @@ public sealed class DiscordConnection(DiscordSignIn signIn, string file, Func<by
     }
 
     public async Task<DiscordAccount> ReadAgainAsync() =>
-        await RenewAsync(signIn.ReadAgainAsync, account => account.Name ?? "") ?? throw new DiscordException("Discord isn't connected any more, so you'll need to connect it again.");
+        await RenewAsync(signIn.ReadAgainAsync, account => account.Name ?? "") ?? throw new DiscordException("Discord isn't connected any more. Connect it again.");
 
     // For Bolla's server to ask Discord whose it is. Null when not connected, or not any more.
     public Task<string?> AccessAsync() => RenewAsync(signIn.AccessAsync, _ => null);

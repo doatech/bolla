@@ -26,7 +26,7 @@ internal sealed class DiscordButton(DiscordConnection discord)
             }
             var error = done.Exception!.InnerException;
             if (error is not DiscordException) Plugin.Log.Error(error, "Could not connect Discord");
-            PlayerActions.Notify((error as DiscordException)?.Message ?? "That didn't work, so try again.", NotificationType.Warning);
+            PlayerActions.Notify((error as DiscordException)?.Message ?? "That didn't work. Try again.", NotificationType.Warning);
         }, TaskScheduler.Default);
     }
 
@@ -48,7 +48,7 @@ internal sealed class DiscordButton(DiscordConnection discord)
         var cancels = inBrowser && c.TextButton("##nodiscord", x + w - c.TextButtonWidth("Cancel"), y, "Cancel");
         y += 32f;
         if (!inBrowser) return false;
-        text.Text = "Approve Bolla in your browser and then come back to the game.";
+        text.Text = "Approve Bolla in your browser, then come back to the game.";
         y += 6f + text.Draw(c, Fonts.Small, x, y + 6f, w, 18f, c.P.Quiet);
         return cancels;
     }
