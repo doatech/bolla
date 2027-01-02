@@ -11,8 +11,8 @@ export const TYPES = ['info', 'warning', 'problem'] as const;
 export type Message = { type: (typeof TYPES)[number]; title: string; body: string; expires: string };
 
 export const MESSAGE: Message | null = {
-  type: 'warning',
-  title: 'Server security updates on Sat 2 January',
-  body: 'Bolla will go offline once between 01:00 and 03:00 Server Time, for about 5 minutes, up to 10. Please update before then, as versions before 0.2.113 can stay offline until you restart it. Thanks.',
-  expires: '2027-01-02T03:00:00Z',
+  type: 'info',
+  title: 'Bolla is in beta',
+  body: "We're still working on Bolla, so things can change or stop working. We can't promise that data on our server stays, including friend connections. Tell us about bugs and ideas on Discord. The link is in Settings under About.",
+  expires: '2027-02-01T00:00:00Z',
 };
