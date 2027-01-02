@@ -133,9 +133,10 @@ public sealed class Configuration : IPluginConfiguration
     // As the server last said. False when a deletion that was still due is done with this.
     internal bool SetStored(string ident, bool isStored)
     {
+        var isDeleted = !isStored && Characters.GetValueOrDefault(ident) is { DeletionDue: true };
+        if (!isDeleted && PublishedIdents.Contains(ident) == isStored && (isStored || !NotShownIdents.Contains(ident))) return true;
         PublishedIdents = [.. PublishedIdents.Where(other => other != ident), .. isStored ? [ident] : Array.Empty<string>()];
         if (!isStored) NotShownIdents = [.. NotShownIdents.Where(other => other != ident)];
-        var isDeleted = !isStored && Characters.GetValueOrDefault(ident) is { DeletionDue: true };
         if (isDeleted) Characters[ident].DeletionDue = false;
         Save();
         return !isDeleted;
@@ -143,6 +144,7 @@ public sealed class Configuration : IPluginConfiguration
 
     internal void SetNotShown(string ident, bool isNotShown)
     {
+        if (NotShownIdents.Contains(ident) == isNotShown) return;
         NotShownIdents = [.. NotShownIdents.Where(other => other != ident), .. isNotShown ? [ident] : Array.Empty<string>()];
         Save();
     }
@@ -167,28 +169,56 @@ public sealed class Configuration : IPluginConfiguration
     }
 
     private Task saving = Task.CompletedTask;
+    private string? lastSaved;
+    private long? saveAt;
+    private long saveBy;
+    internal Func<long> Clock { get; set; } = () => Environment.TickCount64;
 
-    // Dalamud waits until the file is on the disk, which can hold up the game for a moment. So a copy is written in the background, one after the other.
+    // Refresh the windows now, but take just one copy after a burst of edits. Continuous changes must not postpone it forever.
     public void Save()
     {
         Revision++;
+        var now = Clock();
+        if (saveAt is null) saveBy = now + 2000;
+        saveAt = Math.Min(now + 500, saveBy);
+    }
+
+    internal Task SaveIfDueAsync()
+    {
+        if (saveAt is { } due && Clock() >= due && saving.IsCompleted) StartSaving();
+        return saving;
+    }
+
+    // Only the game thread takes a copy. Comparing it and waiting for Dalamud to write it happen off that thread, one at a time.
+    private void StartSaving()
+    {
+        saveAt = null;
         var copy = (Configuration)MemberwiseClone();
         (copy.Notes, copy.Hidden, copy.Known) = (new(Notes), [.. Hidden], new(Known));
         copy.Characters = Characters.ToDictionary(character => character.Key, character => character.Value.Copy());
-        saving = saving.ContinueWith(_ =>
+        saving = Task.Run(() =>
         {
             try
             {
+                var json = JsonConvert.SerializeObject(copy);
+                if (json == lastSaved) return;
                 Plugin.PluginInterface.SavePluginConfig(copy);
+                lastSaved = json;
             }
             catch (Exception e)
             {
                 Plugin.Log.Error(e, "Could not save the settings");
             }
-        }, TaskScheduler.Default);
+        });
     }
 
-    internal void FinishSaving() => saving.Wait();
+    internal void FinishSaving()
+    {
+        saving.Wait();
+        // An open note, for example, has already changed the settings but won't call Save until it closes.
+        StartSaving();
+        saving.Wait();
+    }
 
     // The file can be edited by hand, and a null in it would break every window.
     internal void Repair()
@@ -228,14 +258,16 @@ public sealed class Configuration : IPluginConfiguration
     internal static Configuration Load()
     {
         var config = Read(out var damaged);
+        // Compare with what was loaded, before repairs. A backup still needs to replace the damaged file.
+        if (!damaged && config.Secret is { Length: > 0 }) config.lastSaved = JsonConvert.SerializeObject(config);
         config.Repair();
         if (config.Secret.Length == 0)
         {
             // The server accepts [A-Za-z0-9_-]{32,128}; 32 bytes in unpadded base64url is 43 characters.
             config.Secret = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-            config.Save();
+            config.StartSaving();
         }
-        else if (damaged) config.Save();
+        else if (damaged) config.StartSaving();
         return config;
     }
 

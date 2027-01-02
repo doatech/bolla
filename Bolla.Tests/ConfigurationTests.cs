@@ -594,15 +594,126 @@ public class ConfigurationTests : IDisposable
     }
 
     [Fact]
-    public void ASaveThatFailsDoesNotStopTheNext()
+    public async Task ABurstSavesOnlyTheLatestSettingsAndIdleFramesWriteNothing()
     {
-        var config = new Configuration();
+        long now = 0;
+        var config = Load("""{"$type":"Bolla.Configuration, Bolla","Secret":"mine"}""");
+        config.Clock = () => now;
+        config.ShowOverlay = false;
+        config.Save();
+        now = 400;
+        config.BubbleSize = 120;
+        config.Save();
+        now = 600;
+        await config.SaveIfDueAsync();
+        Assert.Empty(saved);
+
+        now = 1000;
+        await config.SaveIfDueAsync();
+        var copy = Assert.Single(saved);
+        Assert.False(copy.ShowOverlay);
+        Assert.Equal(120, copy.BubbleSize);
+
+        config.Save();
+        now += 1000;
+        await config.SaveIfDueAsync();
+        now += 60_000;
+        await config.SaveIfDueAsync();
+        config.FinishSaving();
+        Assert.Single(saved);
+    }
+
+    [Fact]
+    public async Task ContinuousChangesStillReachDiskAndUnloadKeepsTheLastOne()
+    {
+        long now = 0;
+        var config = new Configuration { Clock = () => now };
+        for (; now <= 2400; now += 100)
+        {
+            config.PillOffset = now / 100;
+            config.Save();
+            await config.SaveIfDueAsync();
+        }
+        Assert.Equal(20f, Assert.Single(saved).PillOffset);
+        config.FinishSaving();
+        Assert.Equal(24f, saved[1].PillOffset);
+    }
+
+    [Fact]
+    public async Task ARefusedPublicationAndUnchangedSocialDataDoNotRewriteTheFile()
+    {
+        var me = new OwnCharacter { FreeCompany = new("Cafe") };
+        var server = new Uri(BollaServer.Url);
+        me.SetFriends(server, new HashSet<string> { Bob });
+        var before = new Configuration { Secret = "mine", Characters = { [Alice] = me } };
+        var config = Load(JsonConvert.SerializeObject(before, Dalamud));
+        long now = 0;
+        config.Clock = () => now;
+        var character = config.Characters[Alice];
+        Assert.False(character.SetFriends(server, new HashSet<string> { Bob }));
+        character.FreeCompany = new("Cafe");
+        config.SetStored(Alice, true);
+        config.SetStored(Alice, false);
+        now = 1000;
+        await config.SaveIfDueAsync();
+        config.FinishSaving();
+        Assert.Empty(saved);
+    }
+
+    [Fact]
+    public void UnloadKeepsAnOpenNoteEvenWithoutASaveRequest()
+    {
+        var config = Load("""{"$type":"Bolla.Configuration, Bolla","Secret":"mine"}""");
+        config.Notes[Alice] = "still typing";
+        config.FinishSaving();
+        Assert.Equal("still typing", Assert.Single(saved).Notes[Alice]);
+    }
+
+    [Fact]
+    public async Task ChangesDuringAWriteWaitAndOnlyTheLatestIsKept()
+    {
+        long now = 0;
+        var config = new Configuration { Clock = () => now };
+        using var release = new ManualResetEventSlim();
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Plugin.PluginInterface.Saving = copy =>
+        {
+            started.TrySetResult();
+            release.Wait();
+            saved.Add((Configuration)copy);
+        };
+        config.Notes[Alice] = "first";
+        config.Save();
+        now = 1000;
+        var writing = config.SaveIfDueAsync();
+        try
+        {
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            config.Notes[Alice] = "second";
+            config.Save();
+            now += 1000;
+            _ = config.SaveIfDueAsync();
+            config.Notes[Alice] = "still typing";
+        }
+        finally
+        {
+            release.Set();
+            await writing;
+        }
+        config.FinishSaving();
+        Assert.Equal(["first", "still typing"], saved.Select(copy => copy.Notes[Alice]));
+    }
+
+    [Fact]
+    public async Task AFailedWriteIsRetriedOnUnloadEvenIfNothingElseChanged()
+    {
+        long now = 0;
+        var config = new Configuration { Secret = "mine", Clock = () => now };
         Plugin.PluginInterface.Saving = _ => throw new IOException("disk full");
         config.Save();
-        config.FinishSaving();
+        now = 1000;
+        await config.SaveIfDueAsync();
         Plugin.PluginInterface.Saving = copy => saved.Add((Configuration)copy);
-        config.Secret = "mine";
-        config.Save();
         config.FinishSaving();
 
         Assert.Equal("mine", Assert.Single(saved).Secret);

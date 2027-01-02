@@ -91,7 +91,7 @@ public sealed class Plugin : IDalamudPlugin
         PluginInterface.UiBuilder.OpenConfigUi += mainWindow.ToggleSettings;
         PluginInterface.UiBuilder.OpenMainUi += mainWindow.Toggle;
         Framework.Update += nearby.Update;
-        Framework.Update += CheckConnection;
+        Framework.Update += Update;
         relay.RequestReceived += OnRequestReceived;
         relay.Start();
 
@@ -105,7 +105,7 @@ public sealed class Plugin : IDalamudPlugin
         discord.Cancel();
         playerMenu.Dispose();
         relay.Dispose();
-        Framework.Update -= CheckConnection;
+        Framework.Update -= Update;
         Framework.Update -= nearby.Update;
         PluginInterface.UiBuilder.OpenMainUi -= mainWindow.Toggle;
         PluginInterface.UiBuilder.OpenConfigUi -= mainWindow.ToggleSettings;
@@ -118,8 +118,6 @@ public sealed class Plugin : IDalamudPlugin
         CrestArt.Dispose();
         LogoArt.Dispose();
         PopArt.Dispose();
-        // A note that is still open has not been saved yet.
-        Config.Save();
         Config.FinishSaving();
     }
 
@@ -166,8 +164,10 @@ public sealed class Plugin : IDalamudPlugin
         if (ask) mainWindow.Show();
     }
 
-    private void CheckConnection(IFramework framework)
+    private void Update(IFramework framework)
     {
+        _ = Config.SaveIfDueAsync();
+
         // It can wait until the fight is over.
         if (!Config.Me.Online || !ClientState.IsLoggedIn || GameState.InDutyOrCombat) return;
         if (alerts.Next(relay.Connection, TimeSpan.FromMilliseconds(Environment.TickCount64)) is { } text)
